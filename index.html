@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual Operativo - Gestión Documental</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+
+        :root {
+            --primary: #1a365d;    /* Azul Marino Ingeniería */
+            --accent: #e53e3e;     /* Rojo para detalles */
+            --folder: #ecc94b;     /* Amarillo Carpeta */
+            --light: #f7fafc;
+            --dark: #2d3748;
+            --ai-bot: #805ad5;     /* Morado IA */
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #edf2f7;
+            color: var(--dark);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* --- CONFIGURACIÓN DEL LOGO DE FONDO --- */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            /* Aquí busca tu archivo logo.png automáticamente */
+            background-image: url('logo.png'); 
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: 500px; /* Tamaño del logo */
+            opacity: 0.05; /* Transparencia (0.05 es muy sutil, 0.1 es más visible) */
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Contenedor Principal */
+        .main-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            background: rgba(255, 255, 255, 0.95); /* Fondo blanco semitransparente */
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border-radius: 12px;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+        }
+
+        /* Encabezado */
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 40px;
+            position: relative;
+        }
+
+        header h1 { margin: 0; font-size: 2.2rem; }
+        header p { opacity: 0.8; margin-top: 10px; }
+        
+        .version-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        /* Contenido */
+        .content { padding: 40px; }
+
+        h2 {
+            color: var(--primary);
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-top: 40px;
+            font-size: 1.5rem;
+        }
+
+        /* Diagramas de Carpetas */
+        .folder-tree {
+            background: #2d3748;
+            color: #a0aec0;
+            padding: 25px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 20px 0;
+            border-left: 5px solid var(--folder);
+            line-height: 1.8;
+        }
+
+        .folder-tree div:hover { background-color: rgba(255,255,255,0.05); cursor: default; }
+        .folder-tree .folder { color: var(--folder); font-weight: bold; }
+        .folder-tree .comment { color: #718096; font-style: italic; }
+
+        /* Herramientas IA */
+        .ai-section {
+            background: linear-gradient(135deg, #f3e8ff 0%, #ffffff 100%);
+            border: 2px dashed var(--ai-bot);
+            padding: 25px;
+            border-radius: 10px;
+            margin: 30px 0;
+            position: relative;
+        }
+
+        .ai-tag {
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: var(--ai-bot);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        button.btn-generate {
+            background: var(--ai-bot);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        button.btn-generate:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(128, 90, 213, 0.3); }
+
+        .result-box {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            border-left: 4px solid var(--ai-bot);
+            font-family: monospace;
+            font-size: 1.1rem;
+            display: none;
+            cursor: pointer;
+        }
+
+        .result-box:hover { background-color: #faf5ff; }
+
+        /* Botón Flotante Chat */
+        .fab-chat {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: var(--ai-bot);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: transform 0.3s;
+            z-index: 100;
+        }
+
+        .fab-chat:hover { transform: scale(1.1); }
+
+        /* Ventana Chat */
+        .chat-window {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 350px;
+            height: 500px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.15);
+            display: none;
+            flex-direction: column;
+            z-index: 100;
+            border: 1px solid #e2e8f0;
+        }
+
+        .chat-header {
+            background: var(--ai-bot);
+            color: white;
+            padding: 15px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background: #f7fafc;
+        }
+
+        .msg { margin-bottom: 10px; max-width: 85%; padding: 10px; border-radius: 8px; font-size: 0.9rem; }
+        .msg.bot { background: white; border-left: 3px solid var(--ai-bot); align-self: flex-start; }
+        .msg.user { background: var(--ai-bot); color: white; margin-left: auto; text-align: right; }
+
+        .chat-input {
+            padding: 15px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Botón Imprimir */
+        .btn-print {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            background: white;
+            color: var(--primary);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        @media print {
+            .btn-print, .fab-chat, .chat-window, .ai-section { display: none !important; }
+            body { background: white; }
+            body::before { opacity: 0.1 !important; } /* Logo visible en impresión */
+            .main-container { box-shadow: none; margin: 0; width: 100%; max-width: 100%; }
+            .folder-tree { background: #fff; border: 1px solid #000; color: #000; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container" id="manual-text">
+        <header>
+            <div class="version-badge">v2.0 - 2025</div>
+            <h1>Manual Operativo Drive</h1>
+            <p>Protocolo de Organización y Nomenclatura</p>
+            <button class="btn-print" onclick="window.print()"><i class="fas fa-print"></i> Imprimir PDF</button>
+        </header>
+
+        <div class="content">
+            <div style="background: #ebf8ff; border-left: 4px solid #3182ce; padding: 15px; margin-bottom: 30px;">
+                <strong>Objetivo:</strong> Eliminar el caos. Toda información debe ser encontrable por cualquier ingeniero en menos de 30 segundos.
+            </div>
+
+            <h2>1. Estructura Maestra (La Raíz)</h2>
+            <p>La unidad principal se divide en 4 pilares inamovibles. No crear carpetas fuera de aquí.</p>
+
+            <div class="folder-tree">
+                <div><span class="folder">📂 MI UNIDAD</span></div>
+                <div>│</div>
+                <div>├── <span class="folder">📂 00_ADMINISTRACION</span>       <span class="comment">// Solo Dirección (Fiscal, Contratos)</span></div>
+                <div>│</div>
+                <div>├── <span class="folder">📂 01_BIBLIOTECA_TECNICA</span>   <span class="comment">// Recursos Comunes (Bloques, Normas)</span></div>
+                <div>│</div>
+                <div>├── <span class="folder">📂 02_PROYECTOS_ACTIVOS</span>    <span class="comment">// TRABAJO DIARIO (Año en curso)</span></div>
+                <div>│</div>
+                <div>└── <span class="folder">📂 03_ARCHIVO_HISTORICO</span>    <span class="comment">// Proyectos Finalizados (Repositorio)</span></div>
+            </div>
+
+            <h2>2. Proyectos Activos</h2>
+            <p>La regla de oro: <strong>Agrupación por Cliente</strong>. Nunca proyectos sueltos.</p>
+            
+            <div class="folder-tree">
+                <div><span class="folder">📂 02_PROYECTOS_ACTIVOS</span></div>
+                <div>│</div>
+                <div>├── <span class="folder">📂 C01_AMAZON_MX</span>              <span class="comment">// Cliente Recurrente</span></div>
+                <div>│   ├── 📁 25-01_CEDIS_TEPOTZOTLAN</div>
+                <div>│   └── 📁 25-03_OFICINAS_POLANCO</div>
+                <div>│</div>
+                <div>├── <span class="folder">📂 C02_GRUPO_OMEGA</span></div>
+                <div>│   └── 📁 25-02_NAVE_IND_QRO</div>
+                <div>│</div>
+                <div>└── <span class="folder">📂 C99_VARIOS_PARTICULARES</span>      <span class="comment">// Clientes de 1 sola vez</span></div>
+                <div>    └── 📁 25-04_CASA_RESIDENCIAL_LOMAS</div>
+            </div>
+
+            <h2>3. Nomenclatura Inteligente</h2>
+            <p>Usa esta herramienta para generar el nombre correcto de tu carpeta y evitar errores.</p>
+
+            <div class="ai-section">
+                <div class="ai-tag">✨ Herramienta Automática</div>
+                <h3>Generador de Código de Proyecto</h3>
+                <p>Ingresa los datos para obtener el nombre estandarizado:</p>
+                <div class="input-row">
+                    <input type="number" id="g-year" value="25" style="flex:0.2" placeholder="Año">
+                    <input type="number" id="g-num" placeholder="Consecutivo (Ej. 5)" style="flex:0.3">
+                    <input type="text" id="g-client" placeholder="Cliente (Ej. Walmart)">
+                    <input type="text" id="g-name" placeholder="Nombre Proyecto (Ej. Estacionamiento)">
+                    <button class="btn-generate" onclick="generarNombre()"><i class="fas fa-magic"></i> Generar</button>
+                </div>
+                <div id="g-result" class="result-box" onclick="copiarTexto(this)">
+                    </div>
+            </div>
+
+            <h2>4. Estructura Interna (El Esqueleto)</h2>
+            <p>Todo proyecto nuevo debe contener estas 5 carpetas vacías antes de empezar.</p>
+
+            <div class="folder-tree">
+                <div><span class="folder">📁 [CODIGO]_NOMBRE_PROYECTO</span></div>
+                <div>│</div>
+                <div>├── <span class="folder">📂 01_INFO_RECIBIDA</span>      <span class="comment">// INPUT (No editar)</span></div>
+                <div>│   ├── Arq_Base</div>
+                <div>│   └── Topografia</div>
+                <div>│</div>
+                <div>├── <span class="folder">📂 02_PROCESO_INTERNO</span>    <span class="comment">// WORK IN PROGRESS</span></div>
+                <div>│   ├── 01_Revit_Centrales</div>
+                <div>│   ├── 02_CAD_Trabajo</div>
+                <div>│   └── 03_Calculos_Memorias</div>
+                <div>│</div>
+                <div>├── <span class="folder">📂 03_ENTREGAS_OFICIALES</span> <span class="comment">// OUTPUT (Solo PDF/DWG Limpio)</span></div>
+                <div>│   └── 20250120_Entrega_Anteproyecto</div>
+                <div>│</div>
+                <div>├── <span class="folder">📂 04_GESTION</span></div>
+                <div>│   └── Minutas</div>
+                <div>│</div>
+                <div>└── <span class="folder">📂 05_ADMIN_PROYECTO</span>     <span class="comment">// Confidencial</span></div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="fab-chat" onclick="toggleChat()">
+        <i class="fas fa-robot"></i>
+    </div>
+
+    <div class="chat-window" id="chat-window">
+        <div class="chat-header">
+            <span><i class="fas fa-brain"></i> Asistente de Normas</span>
+            <i class="fas fa-times" style="cursor:pointer" onclick="toggleChat()"></i>
+        </div>
+        <div class="chat-messages" id="chat-msgs">
+            <div class="msg bot">Hola. ¿Tienes duda de dónde guardar un archivo? Pregúntame.</div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="chat-txt" placeholder="Ej: ¿Dónde guardo una factura?" onkeypress="checkEnter(event)">
+            <button class="btn-generate" style="padding: 10px;" onclick="sendChat()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIGURACIÓN ---
+        // Chat en modo Offline seguro. No requiere API Key.
+        const apiKey = ""; 
+
+        // --- LÓGICA GENERADOR DE NOMBRES ---
+        window.generarNombre = function() {
+            const y = document.getElementById('g-year').value;
+            let n = document.getElementById('g-num').value;
+            const c = document.getElementById('g-client').value;
+            const p = document.getElementById('g-name').value;
+
+            if(!n || !c || !p) { 
+                alert("⚠️ Por favor completa el Número, Cliente y Nombre del proyecto."); 
+                return; 
+            }
+
+            // Asegurar 3 dígitos (Ej: 5 -> 005)
+            n = n.toString().padStart(3, '0');
+            
+            // Limpieza agresiva de texto
+            const clean = (text) => text.toUpperCase()
+                .trim()
+                .replace(/\s+/g, '_')
+                .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                .replace(/[^A-Z0-9_-]/g, '');
+            
+            const folderName = `${y}-${n}_${clean(p)}`;
+            
+            // Lógica de carpeta cliente
+            let clientFolder = "C99_VARIOS_PARTICULARES";
+            const cleanClient = clean(c);
+            const vips = ["AMAZON", "OMEGA", "WALMART", "TESLA"];
+            
+            if (vips.some(vip => cleanClient.includes(vip))) {
+                clientFolder = `C0X_${cleanClient}`; 
+            }
+
+            const finalHTML = `
+                <div style="border-bottom:1px solid #eee; padding-bottom:5px; margin-bottom:5px;">
+                    <small style="color:#718096; text-transform:uppercase; font-size:0.7rem;">Ruta Sugerida</small><br>
+                    <span style="color:#2d3748">📂 02_PROYECTOS_ACTIVOS / 📂 ${clientFolder}</span>
+                </div>
+                <div style="color:#2b6cb0; margin-top:10px;">
+                    <small style="color:#718096; text-transform:uppercase; font-size:0.7rem;">Nombre de Carpeta</small><br>
+                    <span style="font-size:1.4rem; font-weight:bold; letter-spacing:1px;">${folderName}</span>
+                </div>
+                <div style="font-size:0.8rem; margin-top:8px; color:#48bb78; font-weight:bold;">
+                    <i class="fas fa-copy"></i> Clic aquí para copiar
+                </div>
+            `;
+
+            const resBox = document.getElementById('g-result');
+            resBox.innerHTML = finalHTML;
+            resBox.style.display = 'block';
+            resBox.dataset.copy = folderName;
+            resBox.style.opacity = 0;
+            setTimeout(() => resBox.style.opacity = 1, 50);
+            resBox.style.transition = 'opacity 0.3s ease';
+        }
+
+        window.copiarTexto = function(el) {
+            const text = el.dataset.copy;
+            navigator.clipboard.writeText(text);
+            alert("Nombre copiado: " + text);
+        }
+
+        // --- LÓGICA CHAT (MODO SEGURO OFFLINE) ---
+        window.toggleChat = function() {
+            const w = document.getElementById('chat-window');
+            w.style.display = w.style.display === 'flex' ? 'none' : 'flex';
+            if(w.style.display === 'flex') document.getElementById('chat-txt').focus();
+        }
+
+        window.checkEnter = function(e) { if(e.key === 'Enter') sendChat(); }
+
+        window.sendChat = async function() {
+            const txt = document.getElementById('chat-txt');
+            const msg = txt.value.trim();
+            if(!msg) return;
+
+            addMsg(msg, 'user');
+            txt.value = '';
+            addMsg("Consultando protocolo...", 'bot', true);
+
+            // RESPUESTAS AUTOMÁTICAS (Sin necesidad de IA externa)
+            let reply = "";
+            const m = msg.toLowerCase();
+
+            // 1. Finanzas
+            if(m.includes("factura") || m.includes("pago") || m.includes("dinero") || m.includes("costo") || m.includes("cotiza")) {
+                reply = "💰 <strong>ADMINISTRACIÓN:</strong><br>Los documentos financieros van en: <br>📂 00_ADMINISTRACION > 02_Finanzas<br><br>Si es presupuesto de obra específico: <br>📂 05_ADMIN_PROYECTO (dentro de la carpeta del proyecto).";
+            }
+            // 2. Revit / BIM
+            else if(m.includes("revit") || m.includes("rvt") || m.includes("modelo") || m.includes("central")) {
+                reply = "🏗️ <strong>MODELADO BIM:</strong><br>El Archivo Central vive en: <br>📂 02_PROCESO_INTERNO > 01_Revit_Centrales<br><br>⚠️ Recuerda: Nunca abras el central directamente, crea un archivo local.";
+            }
+            // 3. CAD / Planos
+            else if(m.includes("plano") || m.includes("cad") || m.includes("dwg")) {
+                reply = "📐 <strong>PLANOS CAD:</strong><br>• Editables (XREF): <br>📂 02_PROCESO_INTERNO > 02_CAD_Trabajo<br><br>• Para Entregar (Limpio/Bind): <br>📂 03_ENTREGAS_OFICIALES";
+            }
+            // 4. Gestión / Minutas
+            else if(m.includes("minuta") || m.includes("junta") || m.includes("reunion") || m.includes("correo")) {
+                reply = "📝 <strong>GESTIÓN:</strong><br>Minutas y correos importantes en: <br>📂 04_GESTION > Minutas";
+            }
+            // 5. Clientes
+            else if(m.includes("cliente") || m.includes("nuevo") || m.includes("crear")) {
+                reply = "✨ <strong>NUEVO PROYECTO:</strong><br>Usa la 'Herramienta Generadora' (arriba en el manual) para obtener el código correcto.<br><br>Si es cliente nuevo, va en 📂 C99_VARIOS hasta que sea recurrente.";
+            }
+            // Default
+            else {
+                reply = "🔎 No encontré una regla exacta para eso. <br>Por favor revisa la sección <strong>'Estructura Interna'</strong> del manual o consulta con la Dirección de Proyectos.";
+            }
+
+            // Simular pequeño retraso de pensamiento
+            setTimeout(() => {
+                const loadingMsg = document.querySelector('.bot:last-child');
+                loadingMsg.innerHTML = reply;
+            }, 600);
+        }
+
+        function addMsg(text, type, loading=false) {
+            const div = document.createElement('div');
+            div.className = `msg ${type}`;
+            div.innerHTML = loading ? '<i class="fas fa-circle-notch fa-spin"></i>' : text;
+            const container = document.getElementById('chat-msgs');
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+    </script>
+
+</body>
+</html>
