@@ -9,12 +9,12 @@
         @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
 
         :root {
-            --primary: #1a365d;    /* Azul Marino Ingeniería */
-            --accent: #e53e3e;     /* Rojo para detalles */
-            --folder: #ecc94b;     /* Amarillo Carpeta */
+            --primary: #1a365d;    
+            --accent: #e53e3e;     
+            --folder: #ecc94b;     
             --light: #f7fafc;
             --dark: #2d3748;
-            --ai-bot: #805ad5;     /* Morado IA */
+            --ai-bot: #805ad5;     
         }
 
         body {
@@ -28,34 +28,30 @@
             position: relative;
         }
 
-        /* --- CONFIGURACIÓN DEL LOGO DE FONDO --- */
         body::before {
             content: "";
             position: fixed;
             top: 0; left: 0;
             width: 100%; height: 100%;
-            /* Aquí busca tu archivo logo.png automáticamente */
             background-image: url('logo.png'); 
             background-position: center;
             background-repeat: no-repeat;
-            background-size: 500px; /* Tamaño del logo */
-            opacity: 0.05; /* Transparencia (0.05 es muy sutil, 0.1 es más visible) */
+            background-size: 500px;
+            opacity: 0.05; 
             z-index: -1;
             pointer-events: none;
         }
 
-        /* Contenedor Principal */
         .main-container {
             max-width: 1000px;
             margin: 40px auto;
-            background: rgba(255, 255, 255, 0.95); /* Fondo blanco semitransparente */
+            background: rgba(255, 255, 255, 0.95); 
             box-shadow: 0 10px 25px rgba(0,0,0,0.05);
             border-radius: 12px;
             overflow: hidden;
             backdrop-filter: blur(5px);
         }
 
-        /* Encabezado */
         header {
             background: var(--primary);
             color: white;
@@ -74,9 +70,10 @@
             padding: 5px 15px;
             border-radius: 20px;
             font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: bold;
         }
 
-        /* Contenido */
         .content { padding: 40px; }
 
         h2 {
@@ -85,9 +82,9 @@
             padding-bottom: 10px;
             margin-top: 40px;
             font-size: 1.5rem;
+            text-transform: uppercase;
         }
 
-        /* Diagramas de Carpetas */
         .folder-tree {
             background: #2d3748;
             color: #a0aec0;
@@ -98,13 +95,13 @@
             margin: 20px 0;
             border-left: 5px solid var(--folder);
             line-height: 1.8;
+            text-transform: uppercase;
         }
 
         .folder-tree div:hover { background-color: rgba(255,255,255,0.05); cursor: default; }
         .folder-tree .folder { color: var(--folder); font-weight: bold; }
-        .folder-tree .comment { color: #718096; font-style: italic; }
+        .folder-tree .comment { color: #718096; font-style: italic; text-transform: none; }
 
-        /* Herramientas IA */
         .ai-section {
             background: linear-gradient(135deg, #f3e8ff 0%, #ffffff 100%);
             border: 2px dashed var(--ai-bot);
@@ -124,6 +121,7 @@
             border-radius: 12px;
             font-size: 0.8rem;
             font-weight: bold;
+            text-transform: uppercase;
         }
 
         .input-row {
@@ -131,6 +129,7 @@
             gap: 10px;
             flex-wrap: wrap;
             margin-top: 15px;
+            align-items: center;
         }
 
         input, select {
@@ -139,6 +138,12 @@
             border-radius: 6px;
             flex: 1;
             min-width: 150px;
+            text-transform: uppercase;
+            font-family: 'Roboto', sans-serif;
+        }
+        
+        input::placeholder {
+            text-transform: none;
         }
 
         button.btn-generate {
@@ -150,6 +155,8 @@
             cursor: pointer;
             font-weight: bold;
             transition: all 0.2s;
+            text-transform: uppercase;
+            white-space: nowrap;
         }
 
         button.btn-generate:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(128, 90, 213, 0.3); }
@@ -168,7 +175,18 @@
 
         .result-box:hover { background-color: #faf5ff; }
 
-        /* Botón Flotante Chat */
+        .linked-badge {
+            background-color: #c6f6d5;
+            color: #22543d;
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin: 15px 0;
+            display: none;
+            border: 1px solid #9ae6b4;
+        }
+
         .fab-chat {
             position: fixed;
             bottom: 30px;
@@ -190,7 +208,6 @@
 
         .fab-chat:hover { transform: scale(1.1); }
 
-        /* Ventana Chat */
         .chat-window {
             position: fixed;
             bottom: 100px;
@@ -214,6 +231,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            text-transform: uppercase;
+            font-weight: bold;
         }
 
         .chat-messages {
@@ -234,7 +253,6 @@
             gap: 10px;
         }
 
-        /* Botón Imprimir */
         .btn-print {
             position: absolute;
             top: 40px;
@@ -246,12 +264,13 @@
             border-radius: 5px;
             font-weight: bold;
             cursor: pointer;
+            text-transform: uppercase;
         }
 
         @media print {
             .btn-print, .fab-chat, .chat-window, .ai-section { display: none !important; }
             body { background: white; }
-            body::before { opacity: 0.1 !important; } /* Logo visible en impresión */
+            body::before { opacity: 0.1 !important; }
             .main-container { box-shadow: none; margin: 0; width: 100%; max-width: 100%; }
             .folder-tree { background: #fff; border: 1px solid #000; color: #000; }
         }
@@ -261,89 +280,128 @@
 
     <div class="main-container" id="manual-text">
         <header>
-            <div class="version-badge">v2.0 - 2025</div>
-            <h1>Manual Operativo Drive</h1>
-            <p>Protocolo de Organización y Nomenclatura</p>
-            <button class="btn-print" onclick="window.print()"><i class="fas fa-print"></i> Imprimir PDF</button>
+            <div class="version-badge">V8.1 - CONTROL DE CLIENTES</div>
+            <h1>MANUAL OPERATIVO DRIVE</h1>
+            <p>Protocolo Estricto de Organización y Nomenclatura</p>
+            <button class="btn-print" onclick="window.print()"><i class="fas fa-print"></i> IMPRIMIR PDF</button>
         </header>
 
         <div class="content">
             <div style="background: #ebf8ff; border-left: 4px solid #3182ce; padding: 15px; margin-bottom: 30px;">
-                <strong>Objetivo:</strong> Eliminar el caos. Toda información debe ser encontrable por cualquier ingeniero en menos de 30 segundos.
+                <strong>REGLA DE ORO:</strong> TODAS LAS CARPETAS DEBEN ESTAR EN MAYÚSCULAS. Los clientes recurrentes tienen su propia carpeta. Los clientes de 1 solo proyecto se agrupan en "PARTICULARES" usando una clave.
             </div>
 
-            <h2>1. Estructura Maestra (La Raíz)</h2>
-            <p>La unidad principal se divide en 4 pilares inamovibles. No crear carpetas fuera de aquí.</p>
-
+            <h2>1. ESTRUCTURA MAESTRA Y CLIENTES</h2>
             <div class="folder-tree">
                 <div><span class="folder">📂 MI UNIDAD</span></div>
                 <div>│</div>
-                <div>├── <span class="folder">📂 00_ADMINISTRACION</span>       <span class="comment">// Solo Dirección (Fiscal, Contratos)</span></div>
+                <div>├── <span class="folder">📂 01_PROYECTOS_ACTIVOS</span>    <span class="comment">// TRABAJO DIARIO (Por Año y Cliente)</span></div>
+                <div>│   └── 📂 2026</div>
+                <div>│       ├── 📂 AMAZON               <span class="comment">// Corporativo / Recurrente</span></div>
+                <div>│       │   └── 📁 26-001_CEDIS_TEPOTZOTLAN</div>
+                <div>│       │</div>
+                <div>│       └── 📂 PARTICULARES         <span class="comment">// Un solo proyecto (Usa clave)</span></div>
+                <div>│           ├── 📁 26-002_RSANCHEZ_CASA_LOMAS</div>
+                <div>│           └── 📁 26-003_MLOPEZ_LOCAL_COMERCIAL</div>
                 <div>│</div>
-                <div>├── <span class="folder">📂 01_BIBLIOTECA_TECNICA</span>   <span class="comment">// Recursos Comunes (Bloques, Normas)</span></div>
-                <div>│</div>
-                <div>├── <span class="folder">📂 02_PROYECTOS_ACTIVOS</span>    <span class="comment">// TRABAJO DIARIO (Año en curso)</span></div>
-                <div>│</div>
-                <div>└── <span class="folder">📂 03_ARCHIVO_HISTORICO</span>    <span class="comment">// Proyectos Finalizados (Repositorio)</span></div>
+                <div>├── <span class="folder">📂 02_ARCHIVO_HISTORICO</span>    <span class="comment">// Proyectos Finalizados (Solo Lectura)</span></div>
+                <div>├── <span class="folder">📂 03_BIBLIOTECA_TECNICA</span>   <span class="comment">// Recursos Comunes (Familias, Normas)</span></div>
+                <div>└── <span class="folder">📂 04_ADMINISTRACION</span>       <span class="comment">// Dirección y Finanzas</span></div>
             </div>
 
-            <h2>2. Proyectos Activos</h2>
-            <p>La regla de oro: <strong>Agrupación por Cliente</strong>. Nunca proyectos sueltos.</p>
-            
-            <div class="folder-tree">
-                <div><span class="folder">📂 02_PROYECTOS_ACTIVOS</span></div>
-                <div>│</div>
-                <div>├── <span class="folder">📂 C01_AMAZON_MX</span>              <span class="comment">// Cliente Recurrente</span></div>
-                <div>│   ├── 📁 25-01_CEDIS_TEPOTZOTLAN</div>
-                <div>│   └── 📁 25-03_OFICINAS_POLANCO</div>
-                <div>│</div>
-                <div>├── <span class="folder">📂 C02_GRUPO_OMEGA</span></div>
-                <div>│   └── 📁 25-02_NAVE_IND_QRO</div>
-                <div>│</div>
-                <div>└── <span class="folder">📂 C99_VARIOS_PARTICULARES</span>      <span class="comment">// Clientes de 1 sola vez</span></div>
-                <div>    └── 📁 25-04_CASA_RESIDENCIAL_LOMAS</div>
-            </div>
-
-            <h2>3. Nomenclatura Inteligente</h2>
-            <p>Usa esta herramienta para generar el nombre correcto de tu carpeta y evitar errores.</p>
+            <h2>2. GENERADORES DE NOMENCLATURA ENLAZADOS</h2>
+            <p>Selecciona si es un cliente Corporativo o Particular. El sistema generará la clave automáticamente si es necesario.</p>
 
             <div class="ai-section">
-                <div class="ai-tag">✨ Herramienta Automática</div>
-                <h3>Generador de Código de Proyecto</h3>
-                <p>Ingresa los datos para obtener el nombre estandarizado:</p>
+                <div class="ai-tag">✨ HERRAMIENTAS AUTOMÁTICAS</div>
+                
+                <h3 style="margin-top: 0; color: var(--primary);">A) NUEVO PROYECTO</h3>
                 <div class="input-row">
-                    <input type="number" id="g-year" value="25" style="flex:0.2" placeholder="Año">
-                    <input type="number" id="g-num" placeholder="Consecutivo (Ej. 5)" style="flex:0.3">
-                    <input type="text" id="g-client" placeholder="Cliente (Ej. Walmart)">
-                    <input type="text" id="g-name" placeholder="Nombre Proyecto (Ej. Estacionamiento)">
-                    <button class="btn-generate" onclick="generarNombre()"><i class="fas fa-magic"></i> Generar</button>
+                    <select id="g-tipo-cliente" style="flex:0.25" onchange="toggleTipoCliente()">
+                        <option value="CORP">🏢 CORPORATIVO</option>
+                        <option value="PART">👤 PARTICULAR (1 PROYECTO)</option>
+                    </select>
+                    <input type="number" id="g-year" value="2026" style="flex:0.15" placeholder="AÑO">
+                    <input type="number" id="g-num" placeholder="NUM (EJ. 5)" style="flex:0.15">
+                    <input type="text" id="g-client" placeholder="CLIENTE (EJ. WALMART)" style="flex:0.45">
                 </div>
-                <div id="g-result" class="result-box" onclick="copiarTexto(this)">
-                    </div>
+                <div class="input-row">
+                    <input type="text" id="g-name" placeholder="NOMBRE DEL PROYECTO (EJ. TIENDA NUEVA)">
+                    <button class="btn-generate" onclick="generarNombre()"><i class="fas fa-folder"></i> CREAR PROYECTO</button>
+                </div>
+                <div id="g-result" class="result-box" onclick="copiarTexto(this)"></div>
+
+                <div id="enlace-msg" class="linked-badge"><i class="fas fa-link"></i> PROYECTO VINCULADO: <span>[NINGUNO]</span></div>
+
+                <hr style="border: 1px dashed #cbd5e0; margin: 25px 0;">
+
+                <h3 style="margin-top: 0; color: var(--primary);">B) NUEVA ENTREGA O RECEPCIÓN</h3>
+                <div class="input-row">
+                    <select id="s-type" style="flex:0.3" onchange="togglePorcentaje()">
+                        <option value="01_RECIBIDO_CLIENTE">📥 RECIBIDO (CLIENTE)</option>
+                        <option value="03_ENTREGAS_OFICIALES">🚀 ENTREGA OFICIAL</option>
+                    </select>
+                    <input type="number" id="s-pct" placeholder="% (EJ. 30)" style="flex:0.15; display:none;" min="0" max="100">
+                    <input type="date" id="s-date" style="flex:0.25" title="Selecciona la fecha">
+                    <input type="text" id="s-desc" placeholder="MOTIVO (EJ. ARQ BASE V2)">
+                    <button class="btn-generate" onclick="generarSubcarpeta()"><i class="fas fa-file-export"></i> SUBCARPETA</button>
+                </div>
+                <div id="s-result" class="result-box" onclick="copiarTexto(this)"></div>
+
+                <hr style="border: 1px dashed #cbd5e0; margin: 25px 0;">
+
+                <h3 style="margin-top: 0; color: var(--primary);">C) SUBCARPETA DE PROCESO INTERNO (TRABAJO)</h3>
+                <div class="input-row">
+                    <select id="p-disc" style="flex:0.3">
+                        <option value="01_ARQUITECTURA">01 - ARQUITECTURA</option>
+                        <option value="02_ESTRUCTURA">02 - ESTRUCTURA</option>
+                        <option value="03_INST_ELECTRICA">03 - ELÉCTRICA</option>
+                        <option value="04_INST_HIDROSANITARIA">04 - HIDROSANITARIA</option>
+                        <option value="05_INST_HVAC">05 - HVAC</option>
+                        <option value="06_INST_PCI">06 - CONTRA INCENDIO (PCI)</option>
+                        <option value="07_VOZ_Y_DATOS">07 - VOZ Y DATOS / TELECOM</option>
+                        <option value="08_CCTV_SEGURIDAD">08 - CCTV Y SEGURIDAD</option>
+                        <option value="09_INST_GAS">09 - INSTALACIÓN DE GAS</option>
+                        <option value="10_AUTOMATIZACION">10 - AUTOMATIZACIÓN / BMS</option>
+                        <option value="11_TOPOGRAFIA">11 - SERVICIOS TOPOGRÁFICOS</option>
+                        <option value="12_FOTOMETRIA">12 - SERVICIOS FOTOMÉTRICOS</option>
+                        <option value="13_COORDINACION_BIM">13 - COORDINACIÓN BIM</option>
+                    </select>
+                    <select id="p-type" style="flex:0.3">
+                        <option value="01_MODELOS_BIM">MODELOS BIM (.RVT, .NWD)</option>
+                        <option value="02_CAD_TRABAJO">CAD TRABAJO (.DWG)</option>
+                        <option value="03_CALCULOS">CÁLCULOS Y MEMORIAS</option>
+                        <option value="04_PDF_REFERENCIA">PDFs DE REFERENCIA</option>
+                        <option value="05_REPORTES_CAMPO">REPORTES / LEVANTAMIENTO</option>
+                    </select>
+                    <button class="btn-generate" onclick="generarProceso()"><i class="fas fa-hard-hat"></i> CREAR</button>
+                </div>
+                <div id="p-result" class="result-box" onclick="copiarTexto(this)"></div>
+
             </div>
 
-            <h2>4. Estructura Interna (El Esqueleto)</h2>
-            <p>Todo proyecto nuevo debe contener estas 5 carpetas vacías antes de empezar.</p>
-
+            <h2>3. ESTRUCTURA INTERNA DEL PROYECTO (EL ADN)</h2>
+            <p>Plantilla obligatoria en <strong>MAYÚSCULAS</strong>. Separamos estrictamente lo que se recibe, el proceso (por disciplina) y las entregas.</p>
             <div class="folder-tree">
-                <div><span class="folder">📁 [CODIGO]_NOMBRE_PROYECTO</span></div>
+                <div><span class="folder">📁 [AÑO-NUM]_[NOMBRE_PROYECTO]</span></div>
                 <div>│</div>
-                <div>├── <span class="folder">📂 01_INFO_RECIBIDA</span>      <span class="comment">// INPUT (No editar)</span></div>
-                <div>│   ├── Arq_Base</div>
-                <div>│   └── Topografia</div>
+                <div>├── <span class="folder">📂 01_RECIBIDO_CLIENTE</span>      <span class="comment">// INPUT (Regla: AAAAMMDD_MOTIVO)</span></div>
+                <div>│   ├── 📁 20260301_ARQUITECTURA_BASE_Y_TOPO</div>
+                <div>│   └── 📁 20260315_CAMBIO_LAYOUT_V2</div>
                 <div>│</div>
-                <div>├── <span class="folder">📂 02_PROCESO_INTERNO</span>    <span class="comment">// WORK IN PROGRESS</span></div>
-                <div>│   ├── 01_Revit_Centrales</div>
-                <div>│   ├── 02_CAD_Trabajo</div>
-                <div>│   └── 03_Calculos_Memorias</div>
+                <div>├── <span class="folder">📂 02_PROCESO_INTERNO</span>       <span class="comment">// WORK IN PROGRESS (Por Disciplina)</span></div>
+                <div>│   ├── <span class="folder">📂 01_ARQUITECTURA</span></div>
+                <div>│   ├── <span class="folder">📂 02_ESTRUCTURA</span></div>
+                <div>│   ├── <span class="folder">📂 03_INSTALACION_ELECTRICA</span></div>
+                <div>│   ├── <span class="folder">📂 04_INSTALACION_HIDROSANITARIA</span></div>
+                <div>│   ├── <span class="folder">📂 05_INSTALACION_HVAC</span></div>
+                <div>│   └── <span class="folder">📂 06_INSTALACION_PCI</span></div>
                 <div>│</div>
-                <div>├── <span class="folder">📂 03_ENTREGAS_OFICIALES</span> <span class="comment">// OUTPUT (Solo PDF/DWG Limpio)</span></div>
-                <div>│   └── 20250120_Entrega_Anteproyecto</div>
+                <div>├── <span class="folder">📂 03_ENTREGAS_OFICIALES</span>    <span class="comment">// OUTPUT (Regla: AAAAMMDD_HITO)</span></div>
+                <div>│   ├── 📁 20260515_ENTREGA_30_PORCIENTO</div>
+                <div>│   └── 📁 20260810_ENTREGA_100_PROYECTO_EJECUTIVO</div>
                 <div>│</div>
-                <div>├── <span class="folder">📂 04_GESTION</span></div>
-                <div>│   └── Minutas</div>
-                <div>│</div>
-                <div>└── <span class="folder">📂 05_ADMIN_PROYECTO</span>     <span class="comment">// Confidencial</span></div>
+                <div>└── <span class="folder">📂 04_ADMIN_PROYECTO</span>        <span class="comment">// Project Manager (Presupuestos/Minutas)</span></div>
             </div>
 
         </div>
@@ -355,74 +413,152 @@
 
     <div class="chat-window" id="chat-window">
         <div class="chat-header">
-            <span><i class="fas fa-brain"></i> Asistente de Normas</span>
+            <span><i class="fas fa-brain"></i> ASISTENTE DE NORMAS</span>
             <i class="fas fa-times" style="cursor:pointer" onclick="toggleChat()"></i>
         </div>
         <div class="chat-messages" id="chat-msgs">
-            <div class="msg bot">Hola. ¿Tienes duda de dónde guardar un archivo? Pregúntame.</div>
+            <div class="msg bot">HOLA. ¿TIENES DUDA DE DÓNDE GUARDAR O BUSCAR UN ARCHIVO? PREGÚNTAME.</div>
         </div>
         <div class="chat-input">
-            <input type="text" id="chat-txt" placeholder="Ej: ¿Dónde guardo una factura?" onkeypress="checkEnter(event)">
+            <input type="text" id="chat-txt" placeholder="EJ: ¿DÓNDE GUARDO UN CLIENTE NUEVO?" onkeypress="checkEnter(event)">
             <button class="btn-generate" style="padding: 10px;" onclick="sendChat()"><i class="fas fa-paper-plane"></i></button>
         </div>
     </div>
 
     <script>
-        // --- CONFIGURACIÓN ---
-        // Chat en modo Offline seguro. No requiere API Key.
-        const apiKey = ""; 
+        // Set today's date automatically
+        document.getElementById('s-date').valueAsDate = new Date();
 
-        // --- LÓGICA GENERADOR DE NOMBRES ---
+        // Limpieza estándar en mayúsculas
+        const cleanText = (text) => text.toUpperCase()
+            .trim()
+            .replace(/\s+/g, '_')
+            .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+            .replace(/[^A-Z0-9_-]/g, '');
+
+        // --- VARIABLES GLOBALES PARA ENLAZAR GENERADORES ---
+        let rutaGlobalBase = "📂 01_PROYECTOS_ACTIVOS / 📂 [AÑO] / 📂 [CLIENTE]";
+        let proyectoGlobalActual = "📂 [TU PROYECTO]";
+
+        // --- CONTROL UI DE CLIENTE (CORP VS PART) ---
+        window.toggleTipoCliente = function() {
+            const isParticular = document.getElementById('g-tipo-cliente').value === 'PART';
+            const clientInput = document.getElementById('g-client');
+            clientInput.placeholder = isParticular ? "NOMBRE DE PERSONA (EJ. ROBERTO SANCHEZ)" : "CLIENTE CORPORATIVO (EJ. WALMART)";
+        }
+
+        // --- CONTROL UI DE PORCENTAJE ---
+        window.togglePorcentaje = function() {
+            const isEntrega = document.getElementById('s-type').value === '03_ENTREGAS_OFICIALES';
+            document.getElementById('s-pct').style.display = isEntrega ? 'block' : 'none';
+        }
+
+        // --- GENERADOR A: PROYECTO CON CLAVES ---
         window.generarNombre = function() {
-            const y = document.getElementById('g-year').value;
+            const tipoCliente = document.getElementById('g-tipo-cliente').value;
+            const yFull = document.getElementById('g-year').value;
             let n = document.getElementById('g-num').value;
-            const c = document.getElementById('g-client').value;
+            const cInput = document.getElementById('g-client').value;
             const p = document.getElementById('g-name').value;
 
-            if(!n || !c || !p) { 
-                alert("⚠️ Por favor completa el Número, Cliente y Nombre del proyecto."); 
+            if(!yFull || !n || !cInput || !p) { 
+                alert("⚠️ POR FAVOR COMPLETA TODOS LOS CAMPOS DEL PROYECTO."); 
                 return; 
             }
 
-            // Asegurar 3 dígitos (Ej: 5 -> 005)
+            const y4 = yFull.length === 2 ? "20" + yFull : yFull;
+            const y2 = yFull.length === 4 ? yFull.slice(2) : yFull;
             n = n.toString().padStart(3, '0');
             
-            // Limpieza agresiva de texto
-            const clean = (text) => text.toUpperCase()
-                .trim()
-                .replace(/\s+/g, '_')
-                .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-                .replace(/[^A-Z0-9_-]/g, '');
-            
-            const folderName = `${y}-${n}_${clean(p)}`;
-            
-            // Lógica de carpeta cliente
-            let clientFolder = "C99_VARIOS_PARTICULARES";
-            const cleanClient = clean(c);
-            const vips = ["AMAZON", "OMEGA", "WALMART", "TESLA"];
-            
-            if (vips.some(vip => cleanClient.includes(vip))) {
-                clientFolder = `C0X_${cleanClient}`; 
+            let clientFolder = "";
+            let folderName = "";
+
+            if (tipoCliente === 'PART') {
+                // Lógica para crear Clave (Ej: "Roberto Sanchez" -> "RSANCHEZ")
+                const words = cInput.trim().toUpperCase().split(/\s+/);
+                let clave = cleanText(words[0]); // Por defecto el primer nombre
+                if (words.length > 1) {
+                    clave = cleanText(words[0].charAt(0) + words[1]); // Inicial + Apellido
+                }
+                clientFolder = "PARTICULARES";
+                folderName = `${y2}-${n}_${clave}_${cleanText(p)}`;
+            } else {
+                // Lógica Corporativa
+                clientFolder = cleanText(cInput);
+                folderName = `${y2}-${n}_${cleanText(p)}`;
             }
 
+            // Actualizar variables globales para B y C
+            rutaGlobalBase = `📂 01_PROYECTOS_ACTIVOS / 📂 ${y4} / 📂 ${clientFolder}`;
+            proyectoGlobalActual = `📂 ${folderName}`;
+
+            // Mostrar resultado del Proyecto
+            mostrarResultado('g-result', rutaGlobalBase, folderName);
+
+            // Mostrar el Badge de conexión
+            const badge = document.getElementById('enlace-msg');
+            badge.style.display = 'block';
+            badge.querySelector('span').innerText = folderName;
+        }
+
+        // --- GENERADOR B: SUBCARPETAS FECHADAS ---
+        window.generarSubcarpeta = function() {
+            const typeVal = document.getElementById('s-type').value;
+            const isEntrega = typeVal === '03_ENTREGAS_OFICIALES';
+            const pctVal = document.getElementById('s-pct').value;
+            const dateVal = document.getElementById('s-date').value;
+            const desc = document.getElementById('s-desc').value;
+
+            if(!dateVal || !desc) {
+                alert("⚠️ POR FAVOR INGRESA LA FECHA Y EL MOTIVO/DESCRIPCIÓN.");
+                return;
+            }
+
+            if(isEntrega && !pctVal) {
+                alert("⚠️ EL PORCENTAJE DE ENTREGA ES OBLIGATORIO.");
+                return;
+            }
+
+            const cleanDate = dateVal.replace(/-/g, '');
+            const pctString = isEntrega ? `${pctVal}PCT_` : "";
+            const folderName = `${cleanDate}_${pctString}${cleanText(desc)}`;
+
+            const rutaCompleta = `${rutaGlobalBase} / ${proyectoGlobalActual} / 📂 ${typeVal}`;
+            mostrarResultado('s-result', rutaCompleta, folderName);
+        }
+
+        // --- GENERADOR C: PROCESO INTERNO ---
+        window.generarProceso = function() {
+            const discSelect = document.getElementById('p-disc');
+            const typeSelect = document.getElementById('p-type');
+            
+            const discVal = discSelect.value;
+            const typeVal = typeSelect.value; 
+
+            const rutaCompleta = `${rutaGlobalBase} / ${proyectoGlobalActual} / 📂 02_PROCESO_INTERNO / 📂 ${discVal}`;
+            mostrarResultado('p-result', rutaCompleta, typeVal);
+        }
+
+        // --- FUNCIÓN MOSTRAR RESULTADO ---
+        function mostrarResultado(elementId, ruta, nombre) {
             const finalHTML = `
                 <div style="border-bottom:1px solid #eee; padding-bottom:5px; margin-bottom:5px;">
-                    <small style="color:#718096; text-transform:uppercase; font-size:0.7rem;">Ruta Sugerida</small><br>
-                    <span style="color:#2d3748">📂 02_PROYECTOS_ACTIVOS / 📂 ${clientFolder}</span>
+                    <small style="color:#718096; font-size:0.7rem;">RUTA EXACTA</small><br>
+                    <span style="color:#2d3748">${ruta}</span>
                 </div>
                 <div style="color:#2b6cb0; margin-top:10px;">
-                    <small style="color:#718096; text-transform:uppercase; font-size:0.7rem;">Nombre de Carpeta</small><br>
-                    <span style="font-size:1.4rem; font-weight:bold; letter-spacing:1px;">${folderName}</span>
+                    <small style="color:#718096; font-size:0.7rem;">NOMBRE OBLIGATORIO</small><br>
+                    <span style="font-size:1.1rem; font-weight:bold; letter-spacing:1px;">${nombre}</span>
                 </div>
                 <div style="font-size:0.8rem; margin-top:8px; color:#48bb78; font-weight:bold;">
-                    <i class="fas fa-copy"></i> Clic aquí para copiar
+                    <i class="fas fa-copy"></i> CLIC PARA COPIAR
                 </div>
             `;
 
-            const resBox = document.getElementById('g-result');
+            const resBox = document.getElementById(elementId);
             resBox.innerHTML = finalHTML;
             resBox.style.display = 'block';
-            resBox.dataset.copy = folderName;
+            resBox.dataset.copy = nombre;
             resBox.style.opacity = 0;
             setTimeout(() => resBox.style.opacity = 1, 50);
             resBox.style.transition = 'opacity 0.3s ease';
@@ -431,10 +567,10 @@
         window.copiarTexto = function(el) {
             const text = el.dataset.copy;
             navigator.clipboard.writeText(text);
-            alert("Nombre copiado: " + text);
+            alert("NOMBRE COPIADO AL PORTAPAPELES: " + text);
         }
 
-        // --- LÓGICA CHAT (MODO SEGURO OFFLINE) ---
+        // --- LÓGICA CHAT ---
         window.toggleChat = function() {
             const w = document.getElementById('chat-window');
             w.style.display = w.style.display === 'flex' ? 'none' : 'flex';
@@ -445,43 +581,38 @@
 
         window.sendChat = async function() {
             const txt = document.getElementById('chat-txt');
-            const msg = txt.value.trim();
+            const msg = txt.value.trim().toUpperCase(); 
             if(!msg) return;
 
             addMsg(msg, 'user');
             txt.value = '';
-            addMsg("Consultando protocolo...", 'bot', true);
+            addMsg("CONSULTANDO PROTOCOLO...", 'bot', true);
 
-            // RESPUESTAS AUTOMÁTICAS (Sin necesidad de IA externa)
             let reply = "";
             const m = msg.toLowerCase();
 
-            // 1. Finanzas
-            if(m.includes("factura") || m.includes("pago") || m.includes("dinero") || m.includes("costo") || m.includes("cotiza")) {
-                reply = "💰 <strong>ADMINISTRACIÓN:</strong><br>Los documentos financieros van en: <br>📂 00_ADMINISTRACION > 02_Finanzas<br><br>Si es presupuesto de obra específico: <br>📂 05_ADMIN_PROYECTO (dentro de la carpeta del proyecto).";
+            if(m.includes("particular") || m.includes("una sola vez") || m.includes("persona")) {
+                reply = "👤 <strong>CLIENTES PARTICULARES:</strong><br>NO CRES UNA CARPETA EN LA RAÍZ. Agrúpalos en la carpeta 📂 PARTICULARES. Usa el Generador A y elige 'Particular' para que el sistema cree una clave con su nombre.";
             }
-            // 2. Revit / BIM
-            else if(m.includes("revit") || m.includes("rvt") || m.includes("modelo") || m.includes("central")) {
-                reply = "🏗️ <strong>MODELADO BIM:</strong><br>El Archivo Central vive en: <br>📂 02_PROCESO_INTERNO > 01_Revit_Centrales<br><br>⚠️ Recuerda: Nunca abras el central directamente, crea un archivo local.";
+            else if(m.includes("cliente") || m.includes("mandó") || m.includes("recibido")) {
+                reply = "📥 <strong>INFO DEL CLIENTE:</strong><br>TODO LO QUE MANDA EL CLIENTE VA EN:<br>📂 01_RECIBIDO_CLIENTE<br><br>⚠️ USA EL GENERADOR 'B' PARA CREAR LA CARPETA CON FECHA.";
             }
-            // 3. CAD / Planos
-            else if(m.includes("plano") || m.includes("cad") || m.includes("dwg")) {
-                reply = "📐 <strong>PLANOS CAD:</strong><br>• Editables (XREF): <br>📂 02_PROCESO_INTERNO > 02_CAD_Trabajo<br><br>• Para Entregar (Limpio/Bind): <br>📂 03_ENTREGAS_OFICIALES";
+            else if(m.includes("entrega") || m.includes("pdf") || m.includes("final")) {
+                reply = "🚀 <strong>ENTREGAS OFICIALES:</strong><br>LOS PAQUETES QUE ENVIAMOS AL CLIENTE VAN EN:<br>📂 03_ENTREGAS_OFICIALES<br><br>⚠️ USA EL GENERADOR 'B' PARA CREAR LA CARPETA Y PONER EL PORCENTAJE (%).";
             }
-            // 4. Gestión / Minutas
-            else if(m.includes("minuta") || m.includes("junta") || m.includes("reunion") || m.includes("correo")) {
-                reply = "📝 <strong>GESTIÓN:</strong><br>Minutas y correos importantes en: <br>📂 04_GESTION > Minutas";
+            else if(m.includes("hvac") || m.includes("estructur") || m.includes("electric") || m.includes("hidro") || m.includes("gas") || m.includes("cctv") || m.includes("voz")) {
+                reply = "⚙️ <strong>TRABAJO POR DISCIPLINA:</strong><br>TUS ARCHIVOS EDITABLES VAN EN:<br>📂 02_PROCESO_INTERNO > [TU ESPECIALIDAD]<br><br>⚠️ USA EL GENERADOR 'C' PARA CREAR TUS SUBCARPETAS (EJ. MODELOS, PLANOS).";
             }
-            // 5. Clientes
-            else if(m.includes("cliente") || m.includes("nuevo") || m.includes("crear")) {
-                reply = "✨ <strong>NUEVO PROYECTO:</strong><br>Usa la 'Herramienta Generadora' (arriba en el manual) para obtener el código correcto.<br><br>Si es cliente nuevo, va en 📂 C99_VARIOS hasta que sea recurrente.";
+            else if(m.includes("topo") || m.includes("foto")) {
+                reply = "📍 <strong>ESTUDIOS / LEVANTAMIENTOS:</strong><br>LOS TRABAJOS TOPOGRÁFICOS Y FOTOMÉTRICOS VAN EN:<br>📂 02_PROCESO_INTERNO > 11_TOPOGRAFIA (O 12_FOTOMETRIA)";
             }
-            // Default
+            else if(m.includes("minuta") || m.includes("junta") || m.includes("cotiza") || m.includes("presupuesto")) {
+                reply = "📝 <strong>ADMINISTRACIÓN DE PROYECTO:</strong><br>PRESUPUESTOS Y MINUTAS VAN EN:<br>📂 04_ADMIN_PROYECTO";
+            }
             else {
-                reply = "🔎 No encontré una regla exacta para eso. <br>Por favor revisa la sección <strong>'Estructura Interna'</strong> del manual o consulta con la Dirección de Proyectos.";
+                reply = "🔎 NO ENCONTRÉ UNA REGLA EXACTA PARA ESO. <br>REVISA LA SECCIÓN <strong>'ESTRUCTURA INTERNA'</strong> O PREGUNTA A TU PROJECT MANAGER.";
             }
 
-            // Simular pequeño retraso de pensamiento
             setTimeout(() => {
                 const loadingMsg = document.querySelector('.bot:last-child');
                 loadingMsg.innerHTML = reply;
