@@ -3,1255 +3,231 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema Integral MEP | Nomenclator PRO v3</title>
+    <title>Generador de Nomenclatura MEP | V2.0</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <style>
-        /* Tipografía y Base */
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; color: #1e293b; }
-        
-        /* Animaciones Premium */
-        .fade-in { animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
-        
-        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-        .toast-enter { animation: slideInRight 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-        
-        /* Estilos del Árbol (Tree) */
-        details > summary { list-style: none; cursor: pointer; transition: all 0.2s ease; user-select: none; outline: none; }
-        details > summary::-webkit-details-marker { display: none; }
-        details[open] > summary .lucide-chevron-right { transform: rotate(90deg); }
-        .tree-line { border-left: 2px solid #e2e8f0; margin-left: 11px; padding-left: 15px; transition: all 0.3s; }
-        .tree-line:hover { border-left-color: #cbd5e1; }
-        
-        /* Scrollbars Modernos */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-
-        /* Efectos Glassmorphism y Utilerías */
-        .glass { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-        .input-premium { @apply w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all duration-200; }
-        .label-premium { @apply block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5; }
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
+        .glass { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(16px); }
+        .input-premium { @apply w-full p-3.5 bg-white border-2 border-slate-200 rounded-xl focus:bg-white focus:ring-0 focus:border-indigo-600 outline-none transition-all duration-200 font-medium text-slate-700 shadow-sm; }
+        .label-premium { @apply block text-[11px] font-extrabold text-slate-500 uppercase tracking-widest mb-1.5; }
+        optgroup { font-weight: 800; color: #4f46e5; }
+        option { font-weight: 500; color: #334155; }
     </style>
 </head>
-<body class="flex h-screen overflow-hidden selection:bg-indigo-100 selection:text-indigo-900">
+<body class="min-h-screen flex items-center justify-center p-4 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-slate-50">
 
-    <!-- BARRA LATERAL (SIDEBAR) -->
-    <aside class="w-72 bg-slate-900 text-slate-300 flex flex-col shadow-2xl z-30 hidden md:flex shrink-0 border-r border-slate-800">
-        <div class="p-6 border-b border-slate-800/50 flex items-center gap-3 bg-slate-900/50">
-            <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center font-bold text-xl text-white shadow-lg shadow-indigo-500/30">N</div>
+    <div class="w-full max-w-4xl glass rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col relative">
+        <div class="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl -ml-20 -mb-20 pointer-events-none"></div>
+
+        <div class="p-6 md:p-8 border-b border-slate-200/60 flex items-center gap-4 relative z-10 bg-white/50">
+            <div class="w-14 h-14 bg-gradient-to-br from-indigo-600 to-purple-700 rounded-2xl flex items-center justify-center font-black text-2xl text-white shadow-lg shadow-indigo-500/30 shrink-0">
+                <i data-lucide="cpu" class="w-7 h-7"></i>
+            </div>
             <div>
-                <h1 class="font-bold tracking-tight text-lg text-white leading-none">Nomenclator</h1>
-                <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-400">Pro Edition</span>
+                <h1 class="font-extrabold tracking-tight text-2xl md:text-3xl text-slate-900 leading-none mb-1">Generador de Archivos MEP</h1>
+                <span class="text-xs font-bold uppercase tracking-widest text-indigo-600">Estándar Interno V2.0 (Google Drive / CDE)</span>
             </div>
         </div>
-        
-        <nav class="flex-1 overflow-y-auto p-4 space-y-1.5 mt-2">
-            <div class="px-3 pb-2 pt-2 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Principal</div>
-            <button onclick="nav('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-3 px-3 py-2.5 bg-indigo-600 text-white rounded-lg transition-all text-sm font-semibold shadow-md shadow-indigo-600/20">
-                <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
-            </button>
-            <button onclick="nav('manual')" id="nav-manual" class="w-full flex items-center gap-3 px-3 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-white rounded-lg transition-all text-sm font-medium">
-                <i data-lucide="book-open-check" class="w-4 h-4"></i> Reglas y Manual
-            </button>
+
+        <div class="p-6 md:p-8 relative z-10 flex flex-col md:flex-row gap-8">
             
-            <div class="px-3 pb-2 pt-6 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Base de Datos</div>
-            <button onclick="nav('clients')" id="nav-clients" class="w-full flex items-center gap-3 px-3 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-white rounded-lg transition-all text-sm font-medium">
-                <i data-lucide="building-2" class="w-4 h-4"></i> 1. Clientes
-            </button>
-            <button onclick="nav('projects')" id="nav-projects" class="w-full flex items-center gap-3 px-3 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-white rounded-lg transition-all text-sm font-medium">
-                <i data-lucide="briefcase" class="w-4 h-4"></i> 2. Proyectos (Raíz)
-            </button>
-            <button onclick="nav('documents')" id="nav-documents" class="w-full flex items-center gap-3 px-3 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-white rounded-lg transition-all text-sm font-medium">
-                <i data-lucide="file-plus-2" class="w-4 h-4"></i> 3. Archivos & Entregas
-            </button>
-            
-            <div class="px-3 pb-2 pt-6 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Infraestructura</div>
-            <button onclick="nav('tree')" id="nav-tree" class="w-full flex items-center gap-3 px-3 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-white rounded-lg transition-all text-sm font-medium">
-                <i data-lucide="network" class="w-4 h-4"></i> Explorador Virtual
-            </button>
-        </nav>
-
-        <div class="p-5 border-t border-slate-800/50 bg-slate-900/80">
-            <button onclick="loginDrive()" id="btn-drive-connect" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 text-slate-300 hover:bg-emerald-600 hover:text-white rounded-lg transition-all text-sm font-semibold border border-slate-700 hover:border-emerald-500 group">
-                <i data-lucide="folder-sync" class="w-4 h-4 group-hover:animate-pulse"></i> <span>Conectar G-Drive</span>
-            </button>
-            <div id="drive-status" class="mt-3 flex items-center justify-center gap-2 text-xs font-medium text-slate-500">
-                <div class="w-2 h-2 rounded-full bg-slate-600"></div> Sin conexión
-            </div>
-        </div>
-    </aside>
-
-    <!-- HEADER MÓVIL -->
-    <header class="md:hidden glass text-slate-800 p-4 flex justify-between items-center shadow-sm z-30 shrink-0 border-b border-slate-200 sticky top-0">
-        <div class="flex items-center gap-2">
-            <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center font-bold text-white">N</div>
-            <h1 class="font-bold tracking-tight">Nomenclator PRO</h1>
-        </div>
-        <button onclick="document.querySelector('aside').classList.toggle('hidden');" class="p-2 bg-slate-100 rounded-lg"><i data-lucide="menu" class="w-5 h-5"></i></button>
-    </header>
-
-    <!-- BOTÓN FLOTANTE IA -->
-    <button onclick="openModal('modal-ai')" class="fixed bottom-6 right-6 md:bottom-8 md:right-8 bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-4 rounded-full shadow-xl shadow-indigo-500/30 flex items-center justify-center z-40 transition-all hover:scale-110 hover:rotate-3 group border border-purple-400">
-        <i data-lucide="sparkles" class="w-6 h-6"></i>
-        <span class="absolute right-full mr-4 bg-slate-800 text-white text-xs font-semibold px-3 py-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg">Asistente IA</span>
-    </button>
-
-    <!-- CONTENIDO PRINCIPAL -->
-    <main class="flex-1 flex flex-col h-full overflow-hidden relative bg-slate-50">
-        
-        <!-- MARCA DE AGUA (LOGO DE FONDO) -->
-        <div class="absolute inset-0 z-0 pointer-events-none flex items-center justify-center opacity-[0.04] overflow-hidden">
-            <img src="logo.png" alt="Logo Fondo" class="w-[300px] md:w-[500px] object-contain grayscale" onerror="this.style.display='none'">
-        </div>
-
-        <!-- Header Móvil -->
-        <header class="md:hidden glass text-slate-800 p-4 flex justify-between items-center shadow-sm z-30 shrink-0 border-b border-slate-200 sticky top-0 relative">
-            <div class="flex items-center gap-2">
-                <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center font-bold text-white">N</div>
-                <h1 class="font-bold tracking-tight">Nomenclator PRO</h1>
-            </div>
-            <button onclick="document.querySelector('aside').classList.toggle('hidden');" class="p-2 bg-slate-100 rounded-lg"><i data-lucide="menu" class="w-5 h-5"></i></button>
-        </header>
-
-        <!-- Contenedor Scrollable -->
-        <div class="flex-1 overflow-y-auto p-4 md:p-10 w-full max-w-7xl mx-auto pb-24 relative z-10" id="main-container">
-
-            <!-- ================= DASHBOARD ================= -->
-            <section id="view-dashboard" class="fade-in block">
-                <!-- Header Dashboard -->
-                <div class="bg-white rounded-3xl p-8 mb-8 shadow-sm border border-slate-200 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
-                    <div class="absolute top-0 right-0 w-64 h-64 bg-indigo-50 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
-                    <div class="relative z-10">
-                        <h2 class="text-3xl font-extrabold text-slate-800 tracking-tight">Panel de Control</h2>
-                        <p class="text-slate-500 mt-2 text-sm max-w-md leading-relaxed">Sistema centralizado para la estandarización documental, generación de códigos y sincronización con Google Drive.</p>
+            <div class="flex-1 space-y-5">
+                
+                <div class="grid grid-cols-2 gap-5">
+                    <div>
+                        <label class="label-premium" title="Ej. STB-POL (Starbucks Polanco) o PARK (Torre Park)">ID Proyecto / Sucursal *</label>
+                        <input type="text" id="g-proj" class="input-premium uppercase" placeholder="Ej. STB-POL" value="PROY-001">
                     </div>
-                    <div class="relative z-10 flex gap-3 w-full md:w-auto">
-                        <button onclick="nav('documents', true)" class="flex-1 md:flex-none bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-semibold shadow-md shadow-indigo-500/20 transition-all flex items-center justify-center gap-2">
-                            <i data-lucide="plus-circle" class="w-5 h-5"></i> Crear Archivo
+                    <div>
+                        <label class="label-premium" title="Ej. GLOB (Global), TORA (Torre A), NAVE1">Zona o Nivel *</label>
+                        <input type="text" id="g-zone" class="input-premium uppercase" placeholder="Ej. GLOB o TORA" value="GLOB">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="label-premium">Especialidad / Sistema *</label>
+                    <select id="g-sys" class="input-premium">
+                        <optgroup label="Agrupadores Multidisciplinarios">
+                            <option value="ELX" selected>⚡ ELX - Eléctrico Integral (Fuerza + Especiales)</option>
+                            <option value="HSF">💧 HSF - Hidrosanitario Integral (Hid + San + Plu)</option>
+                            <option value="MEC">⚙️ MEC - Mecánico Integral (HVAC + Extracción)</option>
+                        </optgroup>
+                        <optgroup label="Ingeniería Eléctrica">
+                            <option value="EBT">Baja Tensión (EBT)</option>
+                            <option value="EMT">Media Tensión (EMT)</option>
+                            <option value="EAT">Alta Tensión / Subestaciones (EAT)</option>
+                            <option value="SFT">Sistema Fotovoltaico (SFT)</option>
+                            <option value="SPT">Tierras Físicas y Pararrayos (SPT)</option>
+                            <option value="EIL">Iluminación Comercial/Arquitectónica (EIL)</option>
+                            <option value="CGE">Cogeneración / Plantas de Emergencia (CGE)</option>
+                        </optgroup>
+                        <optgroup label="Ingeniería Hidrosanitaria & Fluidos">
+                            <option value="HID">Hidráulica / Agua Potable (HID)</option>
+                            <option value="HSA">Sanitaria / Drenaje (HSA)</option>
+                            <option value="HPL">Pluvial (HPL)</option>
+                            <option value="HAL">Sistemas Alternativos / Tratamiento (HAL)</option>
+                            <option value="RIE">Sistema de Riego (RIE)</option>
+                            <option value="PCI">Protección Contra Incendio (PCI)</option>
+                        </optgroup>
+                        <optgroup label="Ingeniería Mecánica & HVAC">
+                            <option value="HVA">Clima / HVAC (HVA)</option>
+                            <option value="EXT">Extracción y Ventilación Mecánica (EXT)</option>
+                            <option value="GAS">Gas LP o Natural (GAS)</option>
+                            <option value="MED">Gases Medicinales (MED)</option>
+                            <option value="VAP">Red de Vapor (VAP)</option>
+                            <option value="CFR">Cuartos Fríos / Refrigeración (CFR)</option>
+                        </optgroup>
+                        <optgroup label="Especiales & Tecnologías">
+                            <option value="CCTV">Videovigilancia / CCTV (CCTV)</option>
+                            <option value="ALM">Detección de Humo y Alarmas (ALM)</option>
+                            <option value="VDT">Voz y Datos / Site (VDT)</option>
+                            <option value="AUD">Audio y Sonorización (AUD)</option>
+                            <option value="CAS">Control de Acceso (CAS)</option>
+                            <option value="BMS">Automatización BMS (BMS)</option>
+                            <option value="MTC">Multimedia y Telecomunicaciones (MTC)</option>
+                            <option value="PNE">Correo Neumático (PNE)</option>
+                        </optgroup>
+                        <optgroup label="Geometría y Base">
+                            <option value="ARQ">Arquitectura Base (ARQ)</option>
+                            <option value="EST">Estructura Base (EST)</option>
+                            <option value="NUB">Nube de Puntos (NUB)</option>
+                            <option value="DRN">Levantamiento Drones (DRN)</option>
+                            <option value="TOP">Topografía Tradicional (TOP)</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-5">
+                    <div class="col-span-2 md:col-span-1">
+                        <label class="label-premium text-indigo-700">Tipo de Documento *</label>
+                        <select id="g-type" class="input-premium border-indigo-300 bg-indigo-50/30">
+                            <option value="MOD">Modelo Nativo BIM (MOD)</option>
+                            <option value="IFC">Modelo Abierto de Coordinación (IFC)</option>
+                            <option value="PLA">Plano PDF / DWG (PLA)</option>
+                            <option value="MCD">Memoria de Cálculo y Descriptiva Juntas (MCD)</option>
+                            <option value="MDC">Memoria de Cálculo Sola (MDC)</option>
+                            <option value="MDE">Memoria Descriptiva Sola (MDE)</option>
+                            <option value="ANX">Anexos de Cálculo / Tablas (ANX)</option>
+                            <option value="RBS">Reporte Base Sin Procesar (RBS)</option>
+                            <option value="CAT">Catálogo de Conceptos / BOQ (CAT)</option>
+                            <option value="GEN">Generadores de Obra / Volumetría (GEN)</option>
+                            <option value="ESP">Especificaciones / Fichas Técnicas (ESP)</option>
+                            <option value="RPF">Reporte Fotográfico / Visita (RPF)</option>
+                        </select>
+                    </div>
+
+                    <div id="container-revit" class="col-span-2 md:col-span-1 transition-all duration-300">
+                        <label class="label-premium text-sky-700 flex items-center gap-1"><i data-lucide="box" class="w-3 h-3"></i> Versión de Revit</label>
+                        <select id="g-revit" class="input-premium border-sky-300 bg-sky-50/50 text-sky-900 font-bold">
+                            <option value="R21">Revit 2021</option>
+                            <option value="R22">Revit 2022</option>
+                            <option value="R23">Revit 2023</option>
+                            <option value="R24" selected>Revit 2024</option>
+                            <option value="R25">Revit 2025</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 bg-slate-100 p-4 rounded-2xl border border-slate-200">
+                    <div class="col-span-2">
+                        <label class="label-premium">Estado de Trabajo *</label>
+                        <select id="g-state" class="input-premium border-transparent font-bold">
+                            <option value="WIP">🛠️ WIP - Trabajo en Progreso</option>
+                            <option value="REV">👀 REV - Revisión (Entrega Parcial)</option>
+                            <option value="ENT">🚀 ENT - Entrega Final / Liberado</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="label-premium">Número</label>
+                        <input type="number" id="g-state-num" class="input-premium text-center font-black text-xl border-transparent" value="1" min="1" max="99">
+                    </div>
+                </div>
+            </div>
+
+            <div class="w-full md:w-[350px] shrink-0 flex flex-col gap-4">
+                <div class="bg-slate-900 p-6 rounded-3xl shadow-xl border border-slate-800 flex flex-col items-center justify-center text-center h-full relative overflow-hidden group">
+                    <div class="absolute inset-0 bg-gradient-to-t from-indigo-900/50 to-transparent opacity-50"></div>
+                    
+                    <span class="text-[10px] font-black text-indigo-400 uppercase tracking-[0.2em] mb-4 relative z-10 flex items-center gap-2">
+                        <i data-lucide="file-check" class="w-4 h-4"></i> Nombre del Archivo
+                    </span>
+                    
+                    <div id="preview-code" class="text-white font-mono font-bold text-2xl md:text-2xl break-all relative z-10 leading-tight">
+                        PROY-ELX-GLOB-MOD-WIP01_R24
+                    </div>
+                    
+                    <div class="mt-8 w-full relative z-10">
+                        <button onclick="copyToClipboard()" class="w-full bg-indigo-500 hover:bg-indigo-400 text-white font-bold py-4 rounded-xl shadow-[0_0_20px_rgba(99,102,241,0.4)] transition-all flex items-center justify-center gap-2 active:scale-95">
+                            <i data-lucide="copy" class="w-5 h-5"></i> Copiar Nombre
                         </button>
                     </div>
                 </div>
-
-                <!-- Estadísticas -->
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-10">
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-                        <div class="flex items-center gap-3 mb-2"><div class="p-2 bg-blue-50 text-blue-600 rounded-lg"><i data-lucide="users" class="w-5 h-5"></i></div><span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Clientes</span></div>
-                        <div class="text-4xl font-black text-slate-800" id="stat-clients">0</div>
-                    </div>
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-                        <div class="flex items-center gap-3 mb-2"><div class="p-2 bg-emerald-50 text-emerald-600 rounded-lg"><i data-lucide="activity" class="w-5 h-5"></i></div><span class="text-xs font-bold text-slate-500 uppercase tracking-wider">P. Activos</span></div>
-                        <div class="text-4xl font-black text-emerald-600" id="stat-proj-active">0</div>
-                    </div>
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-                        <div class="flex items-center gap-3 mb-2"><div class="p-2 bg-slate-50 text-slate-600 rounded-lg"><i data-lucide="archive" class="w-5 h-5"></i></div><span class="text-xs font-bold text-slate-500 uppercase tracking-wider">P. Archivados</span></div>
-                        <div class="text-4xl font-black text-slate-400" id="stat-proj-archived">0</div>
-                    </div>
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
-                        <div class="absolute -right-4 -bottom-4 opacity-5"><i data-lucide="files" class="w-24 h-24"></i></div>
-                        <div class="flex items-center gap-3 mb-2 relative z-10"><div class="p-2 bg-purple-50 text-purple-600 rounded-lg"><i data-lucide="files" class="w-5 h-5"></i></div><span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Archivos</span></div>
-                        <div class="text-4xl font-black text-purple-600 relative z-10" id="stat-docs">0</div>
-                    </div>
-                </div>
-
-                <!-- Accesos Rápidos -->
-                <h3 class="text-sm font-bold text-slate-500 uppercase tracking-widest mb-4 px-1">Accesos Rápidos</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div onclick="nav('projects', true)" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-300 hover:shadow-md transition-all cursor-pointer flex items-center gap-4 group">
-                        <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform"><i data-lucide="folder-plus" class="w-6 h-6"></i></div>
-                        <div>
-                            <h4 class="font-bold text-slate-800">Nueva Carpeta de Proyecto</h4>
-                            <p class="text-xs text-slate-500 mt-0.5">Estructura base en Drive.</p>
-                        </div>
-                    </div>
-                    <div onclick="nav('clients', true)" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-blue-300 hover:shadow-md transition-all cursor-pointer flex items-center gap-4 group">
-                        <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform"><i data-lucide="building" class="w-6 h-6"></i></div>
-                        <div>
-                            <h4 class="font-bold text-slate-800">Registrar Cliente</h4>
-                            <p class="text-xs text-slate-500 mt-0.5">Genera acrónimo corporativo.</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ================= MANUAL Y NORMAS ================= -->
-            <section id="view-manual" class="fade-in hidden">
-                <div class="mb-8 max-w-3xl">
-                    <h2 class="text-3xl font-extrabold text-slate-800 tracking-tight">Manual Operativo</h2>
-                    <p class="text-slate-500 mt-2 text-lg leading-relaxed">Normas estrictas para la Gestión de la Información y Nomenclatura corporativa.</p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-                    <!-- Regla Crítica -->
-                    <div class="bg-indigo-50 p-6 md:p-8 rounded-3xl border border-indigo-100 shadow-sm md:col-span-2 relative overflow-hidden">
-                        <div class="absolute right-0 top-0 opacity-5 -mt-10 -mr-10"><i data-lucide="rocket" class="w-64 h-64 text-indigo-900"></i></div>
-                        <div class="relative z-10 flex flex-col md:flex-row gap-6 items-start">
-                            <div class="w-16 h-16 bg-indigo-600 text-white rounded-2xl flex items-center justify-center shrink-0 shadow-lg shadow-indigo-500/30">
-                                <i data-lucide="layers" class="w-8 h-8"></i>
-                            </div>
-                            <div>
-                                <h3 class="font-black text-xl text-indigo-950 mb-3 tracking-tight">LA REGLA MAESTRA: El Archivo Vivo vs. La Fotografía</h3>
-                                <div class="space-y-4 text-indigo-900/80 text-sm leading-relaxed">
-                                    <p><strong class="text-indigo-900">"¿Cuál es el archivo más actual?"</strong> La respuesta siempre debe ser: El que está en <code class="bg-white px-2 py-0.5 rounded font-bold text-indigo-700 shadow-sm">02. Proceso</code>.</p>
-                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        <div class="bg-white/60 p-4 rounded-xl border border-indigo-200/50">
-                                            <h4 class="font-bold text-indigo-900 mb-1 flex items-center gap-2"><i data-lucide="monitor-play" class="w-4 h-4"></i> 02. Proceso (Vivo)</h4>
-                                            <p>Aquí viven los modelos, DWGs y Excels en los que trabajamos <b>hoy</b>. Aquí suben de versión. Si un archivo no está aquí, no existe.</p>
-                                        </div>
-                                        <div class="bg-white/60 p-4 rounded-xl border border-indigo-200/50">
-                                            <h4 class="font-bold text-indigo-900 mb-1 flex items-center gap-2"><i data-lucide="camera" class="w-4 h-4"></i> 03. Entrega (Foto)</h4>
-                                            <p>Al mandar algo al cliente, haz una <b>COPIA</b> del archivo de Proceso y pégalo aquí dentro de una subcarpeta (Ej. 260315_REV50). <b>Nadie edita aquí.</b></p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Tarjetas de Reglas Menores -->
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:border-slate-300 transition-colors">
-                        <div class="w-10 h-10 bg-slate-100 text-slate-700 rounded-xl flex items-center justify-center mb-4"><i data-lucide="type" class="w-5 h-5"></i></div>
-                        <h3 class="font-bold text-slate-800 mb-2">1. Mayúsculas Estrictas</h3>
-                        <p class="text-slate-500 text-sm leading-relaxed">Archivos y carpetas en <b>MAYÚSCULAS</b>. Cero acentos, eñes o caracteres especiales. Guiones bajos (_) para separar.</p>
-                    </div>
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:border-slate-300 transition-colors">
-                        <div class="w-10 h-10 bg-slate-100 text-slate-700 rounded-xl flex items-center justify-center mb-4"><i data-lucide="user-x" class="w-5 h-5"></i></div>
-                        <h3 class="font-bold text-slate-800 mb-2">2. Proyectos sin Cliente</h3>
-                        <p class="text-slate-500 text-sm leading-relaxed">Cotizaciones o internos van bajo el cliente <b>"PROSPECTOS" (PRS)</b> o <b>"INTERNO" (INT)</b>. Prohibido dejar archivos huérfanos.</p>
-                    </div>
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:border-slate-300 transition-colors">
-                        <div class="w-10 h-10 bg-slate-100 text-slate-700 rounded-xl flex items-center justify-center mb-4"><i data-lucide="download" class="w-5 h-5"></i></div>
-                        <h3 class="font-bold text-slate-800 mb-2">3. Archivos de Externos</h3>
-                        <p class="text-slate-500 text-sm leading-relaxed">Lo que envía el cliente <b>NO se renombra</b>. Guárdalos intactos en <code>01. Recibido</code> para mantener el rastreo legal.</p>
-                    </div>
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:border-slate-300 transition-colors">
-                        <div class="w-10 h-10 bg-slate-100 text-slate-700 rounded-xl flex items-center justify-center mb-4"><i data-lucide="history" class="w-5 h-5"></i></div>
-                        <h3 class="font-bold text-slate-800 mb-2">4. Historial (No Sobrescribir)</h3>
-                        <p class="text-slate-500 text-sm leading-relaxed">Nunca borres un archivo para guardar otro con el mismo nombre. Usa sufijos de revisión (<b>_V01, _V02, _R25</b>).</p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ================= CLIENTES ================= -->
-            <section id="view-clients" class="fade-in hidden">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-                    <div>
-                        <h2 class="text-2xl font-extrabold text-slate-800 tracking-tight">Directorio de Clientes</h2>
-                        <p class="text-sm text-slate-500 mt-1">Empresas registradas y sus códigos corporativos.</p>
-                    </div>
-                    <button onclick="openModal('modal-client')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-colors flex items-center gap-2 shrink-0">
-                        <i data-lucide="plus" class="w-4 h-4"></i> Nuevo Cliente
-                    </button>
-                </div>
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse min-w-[600px]">
-                            <thead>
-                                <tr class="bg-slate-50/50 border-b border-slate-200 text-slate-500 text-[11px] font-bold uppercase tracking-wider">
-                                    <th class="p-4">Empresa / Cód</th>
-                                    <th class="p-4">Contacto</th>
-                                    <th class="p-4">Correo Electrónico</th>
-                                    <th class="p-4 w-16 text-center">Acción</th>
-                                </tr>
-                            </thead>
-                            <tbody id="table-clients" class="divide-y divide-slate-100 text-sm">
-                                <!-- Render dinámico -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ================= PROYECTOS ================= -->
-            <section id="view-projects" class="fade-in hidden">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-                    <div>
-                        <h2 class="text-2xl font-extrabold text-slate-800 tracking-tight">Carpetas de Proyectos</h2>
-                        <p class="text-sm text-slate-500 mt-1">Estructuras raíz creadas en el servidor.</p>
-                    </div>
-                    <button onclick="openModal('modal-project')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-colors flex items-center gap-2 shrink-0">
-                        <i data-lucide="folder-plus" class="w-4 h-4"></i> Crear Estructura
-                    </button>
-                </div>
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse min-w-[700px]">
-                            <thead>
-                                <tr class="bg-slate-50/50 border-b border-slate-200 text-slate-500 text-[11px] font-bold uppercase tracking-wider">
-                                    <th class="p-4">Código Raíz / Nombre</th>
-                                    <th class="p-4">Cliente</th>
-                                    <th class="p-4">Estado</th>
-                                    <th class="p-4 w-16 text-center">Acción</th>
-                                </tr>
-                            </thead>
-                            <tbody id="table-projects" class="divide-y divide-slate-100 text-sm">
-                                <!-- Render dinámico -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ================= DOCUMENTOS ================= -->
-            <section id="view-documents" class="fade-in hidden">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-                    <div>
-                        <h2 class="text-2xl font-extrabold text-slate-800 tracking-tight">Registro de Archivos y Entregas</h2>
-                        <p class="text-sm text-slate-500 mt-1">Base de datos de la estandarización documental.</p>
-                    </div>
-                    <button onclick="openModal('modal-document')" class="bg-purple-600 hover:bg-purple-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-colors flex items-center gap-2 shrink-0">
-                        <i data-lucide="file-plus-2" class="w-4 h-4"></i> Nombrar Archivo
-                    </button>
-                </div>
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse min-w-[800px]">
-                            <thead>
-                                <tr class="bg-slate-50/50 border-b border-slate-200 text-slate-500 text-[11px] font-bold uppercase tracking-wider">
-                                    <th class="p-4">Archivo (Código Final)</th>
-                                    <th class="p-4">Proyecto Padre</th>
-                                    <th class="p-4">Ubicación en Servidor</th>
-                                    <th class="p-4 w-16 text-center">Acción</th>
-                                </tr>
-                            </thead>
-                            <tbody id="table-documents" class="divide-y divide-slate-100 text-sm">
-                                <!-- Render dinámico -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ================= ÁRBOL VIRTUAL ================= -->
-            <section id="view-tree" class="fade-in hidden h-full flex flex-col">
-                <div class="flex justify-between items-center mb-6 shrink-0">
-                    <div>
-                        <h2 class="text-2xl font-extrabold text-slate-800 flex items-center gap-2 tracking-tight">
-                            <i data-lucide="hard-drive" class="w-6 h-6 text-indigo-600"></i> Explorador Virtual (Z:)
-                        </h2>
-                        <p class="text-slate-500 text-sm mt-1">Estructura jerárquica de la nube.</p>
-                    </div>
-                    <button onclick="renderTree()" class="p-2.5 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 rounded-xl text-slate-600 shadow-sm transition-all" title="Refrescar">
-                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-                    </button>
-                </div>
-                
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 font-mono text-sm overflow-auto flex-1 custom-scrollbar">
-                    <div id="tree-container" class="min-w-[600px] text-slate-700">
-                        <div class="flex flex-col items-center justify-center py-20 text-slate-400">
-                            <i data-lucide="loader-2" class="w-8 h-8 animate-spin mb-3 text-indigo-400"></i>
-                            <p>Mapeando servidor...</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-        </div>
-    </main>
-
-    <!-- ================= MODALES (PREMIUM) ================= -->
-    <!-- Fondo oscuro común para modales -->
-    <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300"></div>
-
-    <!-- MODAL CLIENTE -->
-    <div id="modal-client" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-0">
-        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh] transform scale-95 opacity-0 transition-all duration-300 border border-slate-100 modal-content">
-            <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-white">
-                <h3 class="font-extrabold text-lg text-slate-800 tracking-tight">Alta de Cliente</h3>
-                <button type="button" onclick="closeModal('modal-client')" class="p-1.5 bg-slate-50 hover:bg-red-50 text-slate-400 hover:text-red-500 rounded-lg transition-colors"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
-            <form id="form-client" class="p-6 overflow-y-auto space-y-5">
-                <div class="grid grid-cols-3 gap-4">
-                    <div class="col-span-2">
-                        <label class="label-premium">Nombre Empresa *</label>
-                        <input type="text" id="c-name" required class="input-premium uppercase" placeholder="Ej. GRUPO POSADAS">
-                    </div>
-                    <div>
-                        <label class="label-premium text-indigo-600">Código *</label>
-                        <input type="text" id="c-code" required maxlength="6" class="input-premium uppercase font-bold text-center text-indigo-700 bg-indigo-50 border-indigo-200" placeholder="POS">
-                    </div>
-                </div>
-                <div>
-                    <label class="label-premium">Correo Electrónico *</label>
-                    <input type="email" id="c-email" required class="input-premium" placeholder="contacto@empresa.com">
-                </div>
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="label-premium">Contacto Principal</label>
-                        <input type="text" id="c-contact" class="input-premium" placeholder="Ing. Juan Pérez">
-                    </div>
-                    <div>
-                        <label class="label-premium">Teléfono</label>
-                        <input type="text" id="c-phone" class="input-premium" placeholder="+52 555...">
-                    </div>
-                </div>
-                <div class="pt-4">
-                    <button type="submit" class="w-full bg-indigo-600 text-white font-bold py-3.5 rounded-xl hover:bg-indigo-700 transition-colors shadow-md shadow-indigo-500/20 flex justify-center items-center gap-2">
-                        <span>Guardar Cliente</span>
-                    </button>
-                </div>
-            </form>
+
         </div>
     </div>
 
-    <!-- MODAL PROYECTO -->
-    <div id="modal-project" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-0">
-        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl overflow-hidden flex flex-col max-h-[90vh] transform scale-95 opacity-0 transition-all duration-300 border border-slate-100 modal-content">
-            <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-white">
-                <h3 class="font-extrabold text-lg text-slate-800 tracking-tight">Crear Estructura de Proyecto</h3>
-                <button type="button" onclick="closeModal('modal-project')" class="p-1.5 bg-slate-50 hover:bg-red-50 text-slate-400 hover:text-red-500 rounded-lg transition-colors"><i data-lucide="x" class="w-5 h-5"></i></button>
-            </div>
-            <form id="form-project" class="p-6 overflow-y-auto space-y-6">
-                
-                <div class="p-4 bg-emerald-50/50 rounded-2xl border border-emerald-100 flex flex-col items-center justify-center text-center">
-                    <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-widest mb-1"><i data-lucide="folder-tree" class="w-3 h-3 inline mr-1"></i> Carpeta Raíz a crear:</span>
-                    <span id="preview-proj-code" class="text-emerald-700 font-mono font-bold text-xl tracking-tight">SELECCIONA_CLIENTE</span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                        <label class="label-premium">Cliente Vinculado *</label>
-                        <select id="p-client" required class="input-premium font-medium"></select>
-                    </div>
-                    <div>
-                        <label class="label-premium">Nombre Libre del Proyecto *</label>
-                        <input type="text" id="p-name" required class="input-premium uppercase" placeholder="Ej. Hotel Cancún Centro">
-                    </div>
-                    <div>
-                        <label class="label-premium">Clasificación / Estado *</label>
-                        <select id="p-status" class="input-premium font-bold">
-                            <option value="Activo" class="text-emerald-600">🟢 Activo</option>
-                            <option value="Archivado" class="text-slate-500">📁 Archivado</option>
-                            <option value="Recurso" class="text-blue-600">📚 Recurso Interno</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="label-premium">Sector *</label>
-                        <select id="p-sector" class="input-premium">
-                            <option value="COM">Comercial</option>
-                            <option value="HAB">Habitacional</option>
-                            <option value="HOT">Hotelero</option>
-                            <option value="IND">Industrial</option>
-                            <option value="INF">Infraestructura</option>
-                            <option value="OTR">Otro</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="pt-4">
-                    <button type="submit" class="w-full bg-emerald-600 text-white font-bold py-3.5 rounded-xl hover:bg-emerald-700 transition-colors shadow-md shadow-emerald-500/20 flex justify-center items-center gap-2">
-                        <i data-lucide="cloud-upload" class="w-5 h-5"></i> <span id="btn-text-proj">Generar en Nube</span>
-                    </button>
-                </div>
-            </form>
-        </div>
+    <div id="toast" class="fixed bottom-10 bg-slate-800 text-emerald-400 px-6 py-3 rounded-full shadow-2xl font-bold flex items-center gap-3 transition-all duration-300 transform translate-y-20 opacity-0 z-50 border border-slate-700">
+        <i data-lucide="check-circle-2" class="w-5 h-5"></i> ¡Nombre copiado al portapapeles!
     </div>
 
-    <!-- MODAL DOCUMENTO (NOMENCLATURA & ENTREGAS) -->
-    <div id="modal-document" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-0">
-        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[95vh] transform scale-95 opacity-0 transition-all duration-300 border border-slate-100 modal-content">
-            <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-white">
-                <h3 class="font-extrabold text-lg text-slate-800 tracking-tight flex items-center gap-2"><i data-lucide="terminal-square" class="w-5 h-5 text-purple-600"></i> Generador Inteligente</h3>
-                <button type="button" onclick="closeModal('modal-document')" class="p-1.5 bg-slate-50 hover:bg-red-50 text-slate-400 hover:text-red-500 rounded-lg transition-colors"><i data-lucide="x" class="w-5 h-5"></i></button>
-            </div>
-            
-            <form id="form-document" class="p-6 overflow-y-auto space-y-6">
-                <!-- PREVIEW -->
-                <div class="p-5 bg-slate-900 text-white rounded-2xl text-center shadow-inner relative overflow-hidden group">
-                    <div class="absolute inset-0 bg-gradient-to-r from-purple-500/10 to-indigo-500/10 opacity-50"></div>
-                    <div class="relative z-10 flex flex-col items-center">
-                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Nombre Exacto del Archivo</span>
-                        <span id="preview-doc-code" class="text-purple-300 font-mono font-bold text-lg sm:text-xl break-all selection:bg-purple-500/30">SELECCIONA_PROYECTO</span>
-                    </div>
-                </div>
-                
-                <!-- PASO 1 -->
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative">
-                    <div class="absolute -left-3 -top-3 w-8 h-8 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center font-black border-4 border-white shadow-sm">1</div>
-                    <div class="grid grid-cols-1 gap-5">
-                        <div>
-                            <label class="label-premium">Proyecto Destino *</label>
-                            <select id="d-project" required class="input-premium font-medium"></select>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                            <div>
-                                <label class="label-premium">Carpeta Padre *</label>
-                                <select id="d-category" required class="input-premium font-bold text-slate-700 transition-colors">
-                                    <option value="" disabled selected>-- Elige --</option>
-                                    <option value="01. Recibido">📂 01. Recibido</option>
-                                    <option value="02. Proceso">💻 02. Proceso (Vivo)</option>
-                                    <option value="03. Entrega">🚀 03. Entrega (Foto Final)</option>
-                                    <option value="00. Recursos">📚 00. Recursos</option>
-                                </select>
-                            </div>
-
-                            <!-- SUBCARPETA NORMAL -->
-                            <div id="subfolder-normal-container">
-                                <label class="label-premium">Subcarpeta (Opcional)</label>
-                                <input type="text" id="d-subfolder-normal" class="input-premium uppercase" placeholder="Ej. LOCAL_PANTALON">
-                            </div>
-
-                            <!-- CARPETA DE ENTREGA (Lógica Estricta) -->
-                            <div id="subfolder-delivery-container" class="hidden col-span-1 sm:col-span-2 bg-indigo-50 border border-indigo-100 p-4 rounded-xl relative overflow-hidden mt-2">
-                                <div class="absolute right-0 top-0 opacity-10"><i data-lucide="shield-check" class="w-24 h-24 text-indigo-900 -mr-4 -mt-4"></i></div>
-                                <label class="label-premium text-indigo-800 relative z-10"><i data-lucide="lock" class="w-3 h-3 inline"></i> Regla de Entrega: AAMMDD_MOTIVO *</label>
-                                <div class="flex gap-2 relative z-10">
-                                    <input type="date" id="d-delivery-date" class="w-1/2 p-3 bg-white border border-indigo-200 rounded-lg outline-none text-sm font-bold text-indigo-900 focus:ring-2 focus:ring-indigo-500">
-                                    <select id="d-delivery-reason" class="w-1/2 p-3 bg-white border border-indigo-200 rounded-lg outline-none text-sm font-bold text-indigo-900 focus:ring-2 focus:ring-indigo-500">
-                                        <option value="REV_30">Rev 30%</option>
-                                        <option value="REV_50">Rev 50%</option>
-                                        <option value="REV_90">Rev 90%</option>
-                                        <option value="IFC">IFC (Construcción)</option>
-                                        <option value="AS_BUILT">As-Built</option>
-                                        <option value="INFO">Informativo</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- PASO 2 -->
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative">
-                    <div class="absolute -left-3 -top-3 w-8 h-8 bg-purple-100 text-purple-700 rounded-full flex items-center justify-center font-black border-4 border-white shadow-sm">2</div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
-                        <div>
-                            <label class="label-premium">Disciplina *</label>
-                            <select id="d-discipline" required class="input-premium">
-                                <option value="ARQ">ARQ - Arquitectura</option>
-                                <option value="EST">EST - Estructura</option>
-                                <option value="ELE">ELE - Eléctrica</option>
-                                <option value="HID">HID - Hidrosanitaria</option>
-                                <option value="HVA">HVA - HVAC</option>
-                                <option value="PCI">PCI - Contra Incendio</option>
-                                <option value="BMS">BMS - Control</option>
-                                <option value="MUL">MUL - Multidisciplinario</option>
-                                <option value="OTR">OTR - Otra</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="label-premium">Tipo de Archivo *</label>
-                            <select id="d-type" required class="input-premium">
-                                <option value="MOD">MOD - Modelo Revit</option>
-                                <option value="PLA">PLA - Plano PDF/DWG</option>
-                                <option value="MEM">MEM - Memoria Cálculo</option>
-                                <option value="REP">REP - Reporte</option>
-                                <option value="CAT">CAT - Catálogo</option>
-                                <option value="OTR">OTR - Otro</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-3 gap-5">
-                        <div class="col-span-2">
-                            <label class="label-premium">Detalle / Zona (Opcional)</label>
-                            <input type="text" id="d-desc" class="input-premium uppercase" placeholder="Ej. ZONA NORTE">
-                        </div>
-                        <div>
-                            <label class="label-premium">Versión *</label>
-                            <div class="flex gap-1">
-                                <select id="d-version-prefix" class="p-3 bg-slate-50 border border-slate-200 rounded-lg outline-none font-bold focus:ring-2 focus:ring-purple-500 w-16 text-center appearance-none">
-                                    <option value="V">V</option><option value="R">R</option>
-                                </select>
-                                <input type="number" id="d-version-num" required value="1" min="0" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg outline-none font-bold text-center focus:ring-2 focus:ring-purple-500" placeholder="01">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="pt-2 flex flex-col sm:flex-row gap-3">
-                    <button type="button" onclick="copyDocumentCode()" class="w-full sm:w-1/3 bg-slate-100 text-slate-700 font-bold py-3.5 rounded-xl hover:bg-slate-200 transition-colors flex items-center justify-center gap-2">
-                        <i data-lucide="copy" class="w-5 h-5"></i> Copiar
-                    </button>
-                    <button type="submit" class="w-full sm:w-2/3 bg-purple-600 text-white font-bold py-3.5 rounded-xl hover:bg-purple-700 transition-colors shadow-md shadow-purple-500/20 flex items-center justify-center gap-2">
-                        <i data-lucide="check-square" class="w-5 h-5"></i> <span id="btn-text-doc">Registrar Archivo</span>
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- MODAL ELIMINAR -->
-    <div id="modal-delete" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 text-center transform scale-95 opacity-0 transition-all duration-300 border border-slate-100 modal-content">
-            <div class="w-16 h-16 bg-red-50 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-white shadow-sm">
-                <i data-lucide="trash-2" class="w-8 h-8"></i>
-            </div>
-            <h3 class="font-extrabold text-lg text-slate-800 mb-2">¿Eliminar Registro?</h3>
-            <p class="text-sm text-slate-500 mb-6">Se borrará de la base de datos virtual. Esta acción no se puede deshacer.</p>
-            <div class="flex gap-3">
-                <button onclick="closeDeleteModal()" class="flex-1 px-4 py-2.5 bg-slate-100 text-slate-700 font-bold rounded-xl hover:bg-slate-200 transition-colors">Cancelar</button>
-                <button onclick="executeDelete()" class="flex-1 px-4 py-2.5 bg-red-600 text-white font-bold rounded-xl hover:bg-red-700 transition-colors shadow-md shadow-red-500/20">Eliminar</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL IA -->
-    <div id="modal-ai" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-0">
-        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[85vh] transform scale-95 opacity-0 transition-all duration-300 border border-slate-100 modal-content">
-            <div class="p-4 border-b border-purple-600/20 bg-gradient-to-r from-purple-600 to-indigo-600 text-white flex justify-between items-center relative overflow-hidden">
-                <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4xKSIvPjwvc3ZnPg==')] opacity-30"></div>
-                <h3 class="font-bold text-lg flex items-center gap-2 relative z-10"><i data-lucide="sparkles" class="w-5 h-5"></i> Asistente de Normas</h3>
-                <button type="button" onclick="closeModal('modal-ai')" class="text-white/70 hover:text-white relative z-10"><i data-lucide="x" class="w-5 h-5"></i></button>
-            </div>
-            <div id="ai-chat-box" class="flex-1 p-5 overflow-y-auto bg-slate-50 flex flex-col min-h-[350px] max-h-[450px] space-y-4 custom-scrollbar">
-                <div class="flex items-start gap-3">
-                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-indigo-500 flex items-center justify-center text-white shrink-0 shadow-sm"><i data-lucide="bot" class="w-4 h-4"></i></div>
-                    <div class="bg-white border border-slate-200 text-slate-700 px-4 py-3 rounded-2xl rounded-tl-sm text-sm shadow-sm leading-relaxed">
-                        ¡Hola! Soy tu asistente de estandarización. Conozco perfectamente las reglas de "El Archivo Vivo" y la estructura de carpetas. ¿En qué te ayudo hoy?
-                    </div>
-                </div>
-            </div>
-            <form id="form-ai" class="p-3 border-t border-slate-200 bg-white flex gap-2 relative z-10">
-                <input type="text" id="ai-input" required class="flex-1 p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:bg-white outline-none text-sm transition-all" placeholder="Pregunta sobre nomenclatura...">
-                <button type="submit" class="bg-purple-600 hover:bg-purple-700 text-white w-12 h-12 rounded-xl flex items-center justify-center transition-colors shrink-0 shadow-md shadow-purple-500/20"><i data-lucide="send" class="w-5 h-5"></i></button>
-            </form>
-        </div>
-    </div>
-
-    <!-- TOAST (NOTIFICACIÓN) -->
-    <div id="toast" class="fixed top-6 right-6 md:top-10 md:right-10 bg-slate-900/95 backdrop-blur text-white px-5 py-4 rounded-2xl shadow-2xl flex items-center gap-3 hidden z-[60] border border-slate-700/50">
-        <div id="toast-icon-wrapper" class="shrink-0"><i data-lucide="info" class="text-blue-400 w-5 h-5"></i></div>
-        <span id="toast-msg" class="font-medium text-sm tracking-wide">Mensaje</span>
-    </div>
-
-    <!-- SCRIPTS -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, addDoc, onSnapshot, doc, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        // Inicializar Iconos
+    <script>
         lucide.createIcons();
 
-        // ================= ESTADO GLOBAL =================
-        let db, auth, currentUser;
-        const state = { clients: [], projects: [], documents: [] };
-        let deleteTarget = { collection: null, id: null };
+        // Normalizador de texto para quitar espacios y caracteres extraños
+        const cleanStr = (str) => str.trim().toUpperCase().replace(/\s+/g, '-').replace(/[^A-Z0-9\-]/g, '');
 
-        // Referencias DOM Cacheadas
-        const DOM = {
-            tables: { clients: document.getElementById('table-clients'), projects: document.getElementById('table-projects'), documents: document.getElementById('table-documents') },
-            selects: { pClient: document.getElementById('p-client'), dProject: document.getElementById('d-project'), dCategory: document.getElementById('d-category') },
-            previews: { proj: document.getElementById('preview-proj-code'), doc: document.getElementById('preview-doc-code') },
-            subfolder: { normal: document.getElementById('subfolder-normal-container'), delivery: document.getElementById('subfolder-delivery-container'), inputNormal: document.getElementById('d-subfolder-normal'), dateDeliv: document.getElementById('d-delivery-date'), reasonDeliv: document.getElementById('d-delivery-reason') },
-            stats: { clients: document.getElementById('stat-clients'), projActive: document.getElementById('stat-proj-active'), projArchived: document.getElementById('stat-proj-archived'), docs: document.getElementById('stat-docs') }
-        };
-
-        // ================= FIREBASE CONFIG =================
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'integral-mep-v3';
-
-        if (firebaseConfig) {
-            const app = initializeApp(firebaseConfig);
-            auth = getAuth(app);
-            db = getFirestore(app);
-
-            const initAuth = async () => {
-                try {
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) await signInWithCustomToken(auth, __initial_auth_token);
-                    else await signInAnonymously(auth);
-                } catch (e) { console.error(e); }
-            };
-            initAuth();
+        const updateCode = () => {
+            let proj = cleanStr(document.getElementById('g-proj').value) || 'PROY';
+            let sys = document.getElementById('g-sys').value;
+            let zone = cleanStr(document.getElementById('g-zone').value) || 'GLOB';
+            let type = document.getElementById('g-type').value;
+            let state = document.getElementById('g-state').value;
+            let num = document.getElementById('g-state-num').value.padStart(2, '0');
             
-            onAuthStateChanged(auth, (user) => {
-                if (user) { currentUser = user; setupListeners(); } 
-                else currentUser = null;
-            });
-        } else {
-            // Fallback UI si no hay Firebase
-            setTimeout(() => showToast("Modo Local: Base de datos no conectada.", true), 1000);
-        }
+            // Generar string base con guiones medios
+            let finalCode = `${proj}-${sys}-${zone}-${type}-${state}${num}`;
 
-        // ================= UTILIDADES =================
-        const normalize = (text) => text ? text.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "").replace(/[^A-Z0-9\-]/ig, "") : '';
-        const formatDate = (isoStr) => {
-            if(!isoStr) return '';
-            const d = new Date(isoStr);
-            return `${d.getDate().toString().padStart(2,'0')}/${(d.getMonth()+1).toString().padStart(2,'0')}/${d.getFullYear()}`;
-        };
-
-        const generateShortCode = (name) => {
-            if (!name) return 'PROY';
-            const clean = normalize(name).toUpperCase();
-            let words = name.trim().split(/\s+/);
-            if (words.length === 1) return clean.substring(0, 6);
-            if (words.length === 2) return normalize(words[0]).substring(0,3).toUpperCase() + normalize(words[1]).substring(0,3).toUpperCase();
-            return words.map(w => normalize(w)[0]).join('').substring(0, 6).toUpperCase();
-        };
-
-        // Sistema de Notificaciones Premium
-        window.showToast = (msg, isErr = false) => {
-            const toast = document.getElementById('toast');
-            toast.querySelector('span').innerText = msg;
-            const iconWrapper = document.getElementById('toast-icon-wrapper');
-            iconWrapper.innerHTML = isErr ? '<i data-lucide="alert-triangle" class="text-red-400 w-5 h-5"></i>' : '<i data-lucide="check-circle-2" class="text-emerald-400 w-5 h-5"></i>';
-            lucide.createIcons();
-            
-            toast.classList.remove('hidden');
-            toast.classList.add('toast-enter');
-            setTimeout(() => { toast.classList.add('hidden'); toast.classList.remove('toast-enter'); }, 4000);
-        };
-
-        // Navegación SPA
-        window.nav = (view, openModalAfter = false) => {
-            ['manual', 'dashboard', 'clients', 'projects', 'documents', 'tree'].forEach(v => {
-                const el = document.getElementById(`view-${v}`);
-                if(el) el.classList.add('hidden');
-                
-                const navBtn = document.getElementById(`nav-${v}`);
-                if(navBtn) {
-                    navBtn.classList.replace('bg-indigo-600', 'text-slate-400');
-                    navBtn.classList.replace('text-white', 'text-slate-400');
-                    navBtn.classList.replace('shadow-md', 'shadow-none');
-                }
-            });
-            
-            const targetEl = document.getElementById(`view-${view}`);
-            if(targetEl) targetEl.classList.remove('hidden');
-            
-            const aNav = document.getElementById(`nav-${view}`);
-            if(aNav) {
-                if(view === 'dashboard') {
-                    aNav.classList.replace('text-slate-400', 'bg-indigo-600');
-                    aNav.classList.add('text-white', 'shadow-md');
-                } else {
-                    aNav.classList.replace('text-slate-400', 'text-white');
-                    aNav.classList.add('bg-slate-800');
-                }
-            }
-            if(view === 'tree') renderTree();
-            if(openModalAfter) {
-                if(view === 'clients') openModal('modal-client');
-                if(view === 'projects') openModal('modal-project');
-                if(view === 'documents') openModal('modal-document');
-            }
-        };
-
-        // Modales con Animación
-        window.openModal = (id) => {
-            const backdrop = document.getElementById('modal-backdrop');
-            const modal = document.getElementById(id);
-            const content = modal.querySelector('.modal-content');
-            
-            backdrop.classList.remove('hidden');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            
-            // Setup defaults
-            if(id === 'modal-document') {
-                const d = new Date();
-                DOM.subfolder.dateDeliv.value = `${d.getFullYear()}-${(d.getMonth()+1).toString().padStart(2,'0')}-${d.getDate().toString().padStart(2,'0')}`;
-                updateDocCode();
-            }
-            if(id === 'modal-project') updateProjCode();
-
-            // Trigger animation
-            setTimeout(() => {
-                backdrop.classList.remove('opacity-0');
-                content.classList.remove('scale-95', 'opacity-0');
-            }, 10);
-        };
-
-        window.closeModal = (id) => { 
-            const backdrop = document.getElementById('modal-backdrop');
-            const modal = document.getElementById(id);
-            const content = modal.querySelector('.modal-content');
-            
-            backdrop.classList.add('opacity-0');
-            content.classList.add('scale-95', 'opacity-0');
-            
-            setTimeout(() => {
-                backdrop.classList.add('hidden');
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-                const form = document.getElementById(`form-${id.split('-')[1]}`);
-                if(form) form.reset();
-            }, 300);
-        };
-
-        // ================= INTEGRACIÓN GOOGLE DRIVE =================
-        let driveAccessToken = null; let tokenClient;
-        window.onload = () => {
-            if(typeof google !== 'undefined' && google.accounts) {
-                tokenClient = google.accounts.oauth2.initTokenClient({
-                    client_id: '388798226837-6ss2q2gvqd4g54pk7tnddstesfmdpnfj.apps.googleusercontent.com',
-                    scope: 'https://www.googleapis.com/auth/drive.file',
-                    callback: (response) => {
-                        if (response.error !== undefined) { showToast("Error conectando a Google Drive", true); return; }
-                        driveAccessToken = response.access_token;
-                        showToast("Google Drive Conectado Exitosamente");
-                        const statusEl = document.getElementById('drive-status');
-                        statusEl.innerHTML = '<div class="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]"></div> <span class="text-emerald-400">Conectado (Activo)</span>';
-                        document.getElementById('btn-drive-connect').classList.replace('bg-slate-800', 'bg-emerald-600/20');
-                        document.getElementById('btn-drive-connect').classList.add('text-emerald-400', 'border-emerald-500/50');
-                    },
-                });
-            }
-        };
-        
-        window.loginDrive = () => { if(tokenClient) tokenClient.requestAccessToken({prompt: 'consent'}); else showToast("API de Google no cargada aún", true); };
-
-        async function createDriveFolder(name, parentId = null) {
-            if(!driveAccessToken) throw new Error("No hay token de Drive");
-            const metadata = { name: name, mimeType: 'application/vnd.google-apps.folder' };
-            if(parentId) metadata.parents = [parentId];
-            const response = await fetch('https://www.googleapis.com/drive/v3/files', {
-                method: 'POST',
-                headers: { 'Authorization': `Bearer ${driveAccessToken}`, 'Content-Type': 'application/json' },
-                body: JSON.stringify(metadata)
-            });
-            if(!response.ok) throw new Error("Fallo al crear carpeta");
-            const file = await response.json();
-            return file.id; 
-        }
-
-        // ================= LÓGICA DE FORMULARIOS (DOM) =================
-        
-        // Logica Dinamica de Entregas (Regla Maestra)
-        DOM.selects.dCategory.addEventListener('change', (e) => {
-            const val = e.target.value;
-            if (val === '03. Entrega') {
-                DOM.subfolder.normal.classList.add('hidden');
-                DOM.subfolder.delivery.classList.remove('hidden');
-                e.target.classList.add('bg-indigo-50', 'border-indigo-300', 'text-indigo-800');
+            // Control de visibilidad para Versión de Revit
+            const revitContainer = document.getElementById('container-revit');
+            if (type === 'MOD') {
+                revitContainer.style.opacity = '1';
+                revitContainer.style.pointerEvents = 'auto';
+                let revitVer = document.getElementById('g-revit').value;
+                // Si es modelo, le agregamos el guión bajo de Revit
+                finalCode += `_${revitVer}`;
             } else {
-                DOM.subfolder.normal.classList.remove('hidden');
-                DOM.subfolder.delivery.classList.add('hidden');
-                e.target.classList.remove('bg-indigo-50', 'border-indigo-300', 'text-indigo-800');
+                revitContainer.style.opacity = '0.3';
+                revitContainer.style.pointerEvents = 'none';
             }
-            updateDocCode();
+
+            // Aplicar extensión visual sugerida (no se copia al portapapeles, solo ilustrativa en UI si queremos, pero mejor limpio)
+            document.getElementById('preview-code').innerText = finalCode;
+        };
+
+        // Escuchar cambios en todos los inputs
+        const inputs = ['g-proj', 'g-zone', 'g-sys', 'g-type', 'g-state', 'g-state-num', 'g-revit'];
+        inputs.forEach(id => {
+            document.getElementById(id).addEventListener('input', updateCode);
         });
 
-        // Auto-acrónimo Cliente
-        document.getElementById('c-name').addEventListener('input', (e) => {
-            const codeInput = document.getElementById('c-code');
-            if (!codeInput.dataset.manual) codeInput.value = generateShortCode(e.target.value).substring(0, 5);
-        });
-        document.getElementById('c-code').addEventListener('input', () => { document.getElementById('c-code').dataset.manual = "true"; });
-
-        // ================= DB LISTENERS =================
-        const setupListeners = () => {
-            if(!db) return;
-            const path = `artifacts/${appId}/public/data`;
-            
-            onSnapshot(collection(db, path, 'clients'), (snap) => {
-                state.clients = snap.docs.map(d => ({id: d.id, ...d.data()})).sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
-                DOM.stats.clients.innerText = state.clients.length;
-                renderClients(); updateDropdowns();
-            });
-
-            onSnapshot(collection(db, path, 'projects'), (snap) => {
-                state.projects = snap.docs.map(d => ({id: d.id, ...d.data()})).sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
-                DOM.stats.projActive.innerText = state.projects.filter(p => p.status === 'Activo').length;
-                DOM.stats.projArchived.innerText = state.projects.filter(p => p.status === 'Archivado').length;
-                renderProjects(); updateDropdowns();
-            });
-
-            onSnapshot(collection(db, path, 'documents'), (snap) => {
-                state.documents = snap.docs.map(d => ({id: d.id, ...d.data()})).sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
-                DOM.stats.docs.innerText = state.documents.length;
-                renderDocuments();
+        // Copiar al portapapeles
+        window.copyToClipboard = () => {
+            const code = document.getElementById('preview-code').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                const toast = document.getElementById('toast');
+                toast.classList.remove('translate-y-20', 'opacity-0');
+                setTimeout(() => {
+                    toast.classList.add('translate-y-20', 'opacity-0');
+                }, 3000);
             });
         };
 
-        // ================= RENDER UI =================
-        const renderClients = () => {
-            if(state.clients.length === 0) DOM.tables.clients.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-slate-400 italic">No hay clientes registrados.</td></tr>`;
-            else {
-                DOM.tables.clients.innerHTML = state.clients.map(c => `
-                    <tr class="hover:bg-slate-50 transition-colors">
-                        <td class="p-4">
-                            <div class="font-bold text-slate-800">${c.name}</div>
-                            <div class="text-[10px] font-mono text-indigo-600 bg-indigo-50 border border-indigo-100 inline-block px-1.5 py-0.5 rounded mt-1 font-bold">${c.code || '-'}</div>
-                        </td>
-                        <td class="p-4 text-slate-600"><div class="font-medium">${c.contactName || '-'}</div><div class="text-xs text-slate-400">${c.phone || ''}</div></td>
-                        <td class="p-4 text-slate-600">${c.email || '-'}</td>
-                        <td class="p-4 text-center"><button onclick="requestDelete('clients', '${c.id}')" class="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
-                    </tr>`).join('');
-            }
-            lucide.createIcons();
-        };
-
-        const renderProjects = () => {
-            if(state.projects.length === 0) DOM.tables.projects.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-slate-400 italic">No hay proyectos registrados.</td></tr>`;
-            else {
-                DOM.tables.projects.innerHTML = state.projects.map(p => {
-                    const c = state.clients.find(x => x.id === p.clientId);
-                    let badge = p.status === 'Activo' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : p.status === 'Archivado' ? 'bg-slate-100 text-slate-600 border-slate-200' : 'bg-blue-50 text-blue-700 border-blue-200';
-                    return `
-                    <tr class="hover:bg-slate-50 transition-colors">
-                        <td class="p-4">
-                            <code class="text-sm font-mono text-slate-800 font-bold block mb-0.5">${p.code}</code>
-                            <span class="text-xs text-slate-500">${p.name}</span>
-                        </td>
-                        <td class="p-4 text-slate-700 font-medium">${c ? c.name : '<span class="text-red-400">Cliente Eliminado</span>'}</td>
-                        <td class="p-4"><span class="px-2 py-1 rounded text-[10px] uppercase tracking-wider font-bold border ${badge}">${p.status}</span></td>
-                        <td class="p-4 text-center"><button onclick="requestDelete('projects', '${p.id}')" class="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
-                    </tr>`;
-                }).join('');
-            }
-            lucide.createIcons();
-        };
-
-        const renderDocuments = () => {
-            if(state.documents.length === 0) DOM.tables.documents.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-slate-400 italic">No hay documentos generados.</td></tr>`;
-            else {
-                DOM.tables.documents.innerHTML = state.documents.map(d => {
-                    const p = state.projects.find(x => x.id === d.projectId);
-                    const isDelivery = d.category === '03. Entrega';
-                    return `
-                    <tr class="hover:bg-slate-50 transition-colors">
-                        <td class="p-4"><code class="text-sm font-mono ${isDelivery ? 'text-indigo-600' : 'text-purple-600'} font-bold bg-slate-100 px-2 py-1 rounded border border-slate-200">${d.code}</code></td>
-                        <td class="p-4 text-xs font-medium text-slate-600">${p ? p.name : '-'}</td>
-                        <td class="p-4 text-xs text-slate-500">
-                            <span class="${isDelivery ? 'text-indigo-600 font-bold bg-indigo-50 px-1.5 py-0.5 rounded' : 'font-medium'}">${d.category}</span> 
-                            ${d.subfolder ? '<br><span class="text-[10px] text-slate-400 inline-block mt-1">↳ '+d.subfolder+'</span>' : ''}
-                        </td>
-                        <td class="p-4 text-center"><button onclick="requestDelete('documents', '${d.id}')" class="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
-                    </tr>`;
-                }).join('');
-            }
-            lucide.createIcons();
-        };
-
-        const updateDropdowns = () => {
-            DOM.selects.pClient.innerHTML = '<option value="" disabled selected>-- Selecciona un cliente --</option>' + state.clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
-            DOM.selects.dProject.innerHTML = '<option value="" disabled selected>-- Selecciona el Proyecto Raíz --</option>' + state.projects.map(p => `<option value="${p.id}">${p.code} (${p.status})</option>`).join('');
-        };
-
-        // ================= GENERADORES EN VIVO =================
-        const updateProjCode = () => {
-            const client = state.clients.find(c => c.id === DOM.selects.pClient.value);
-            const clientCode = client ? (client.code || generateShortCode(client.name)) : 'CLI';
-            const rawProjName = document.getElementById('p-name').value;
-            const code = `${clientCode}_${generateShortCode(rawProjName)}`; 
-            DOM.previews.proj.innerText = code;
-            return code;
-        };
-
-        const resolveSubfolderName = () => {
-            const cat = DOM.selects.dCategory.value;
-            if (cat === '03. Entrega') {
-                const rawDate = DOM.subfolder.dateDeliv.value; 
-                if (!rawDate) return "FECHA_MOTIVO";
-                const d = new Date(rawDate);
-                const aa = d.getFullYear().toString().slice(-2);
-                const mm = (d.getMonth() + 1).toString().padStart(2, '0');
-                const dd = d.getDate().toString().padStart(2, '0'); 
-                const reason = DOM.subfolder.reasonDeliv.value;
-                return `${aa}${mm}${dd}_${reason}`;
-            }
-            return DOM.subfolder.inputNormal.value.trim().toUpperCase();
-        };
-
-        const updateDocCode = () => {
-            const proj = state.projects.find(p => p.id === DOM.selects.dProject.value);
-            const base = proj ? proj.code : 'CLI_PROY'; 
-            const disc = document.getElementById('d-discipline').value;
-            const type = document.getElementById('d-type').value; 
-            const extra = normalize(document.getElementById('d-desc').value.toUpperCase());
-            const prefix = document.getElementById('d-version-prefix').value;
-            const num = document.getElementById('d-version-num').value.padStart(2, '0');
-            const v = `${prefix}${num}`;
-            
-            const code = `${base}_${disc}_${type}${extra ? '_'+extra : ''}_${v}`; 
-            DOM.previews.doc.innerText = code;
-            return code;
-        };
-
-        document.getElementById('form-project').addEventListener('input', updateProjCode);
-        document.getElementById('form-project').addEventListener('change', updateProjCode);
-        
-        document.getElementById('form-document').addEventListener('input', updateDocCode);
-        document.getElementById('form-document').addEventListener('change', updateDocCode);
-
-        window.copyDocumentCode = () => {
-            const code = DOM.previews.doc.innerText;
-            if(code.includes('SELECCIONA_PROYECTO') || code.includes('CLI_PROY')) return showToast("Selecciona un proyecto primero.", true);
-            navigator.clipboard.writeText(code);
-            showToast("Código copiado. Listo para pegar en Windows.");
-        };
-
-        // ================= BASE DE DATOS =================
-        const saveToDb = async (colName, data, modalId, btnId) => {
-            if (!currentUser || !db) return showToast("No hay conexión a BD", true);
-            const btn = btnId ? document.getElementById(btnId) : null;
-            let originalHtml = '';
-            if(btn) { originalHtml = btn.innerHTML; btn.innerHTML = '<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Procesando...'; btn.disabled = true; lucide.createIcons(); }
-            
-            try {
-                await addDoc(collection(db, `artifacts/${appId}/public/data`, colName), { ...data, createdAt: new Date().toISOString() });
-                closeModal(modalId);
-                showToast("Registro guardado exitosamente");
-            } catch (e) { 
-                console.error(e);
-                showToast("Error al guardar registro", true); 
-            } finally {
-                if(btn) { btn.innerHTML = originalHtml; btn.disabled = false; lucide.createIcons(); }
-            }
-        };
-
-        document.getElementById('form-client').addEventListener('submit', e => {
-            e.preventDefault();
-            saveToDb('clients', {
-                name: document.getElementById('c-name').value.trim().toUpperCase(),
-                code: document.getElementById('c-code').value.trim().toUpperCase(),
-                email: document.getElementById('c-email').value.trim(),
-                contactName: document.getElementById('c-contact').value,
-                phone: document.getElementById('c-phone').value,
-                driveId: null 
-            }, 'modal-client');
-        });
-
-        document.getElementById('form-project').addEventListener('submit', async e => {
-            e.preventDefault();
-            const clientId = DOM.selects.pClient.value;
-            const clientObj = state.clients.find(c => c.id === clientId);
-            const projCode = updateProjCode();
-            let projFolderId = null;
-
-            const submitBtn = e.target.querySelector('button[type="submit"]');
-            const originalHtml = submitBtn.innerHTML;
-            
-            if (driveAccessToken) {
-                submitBtn.innerHTML = '<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Creando en Drive...';
-                submitBtn.disabled = true; lucide.createIcons();
-                try {
-                    let clientFolderId = clientObj.driveId;
-                    if (!clientFolderId) {
-                        clientFolderId = await createDriveFolder(clientObj.name);
-                        if(db) await updateDoc(doc(db, `artifacts/${appId}/public/data/clients`, clientObj.id), { driveId: clientFolderId });
-                    }
-                    projFolderId = await createDriveFolder(projCode, clientFolderId);
-                    await createDriveFolder("01. Recibido", projFolderId);
-                    await createDriveFolder("02. Proceso", projFolderId);
-                    await createDriveFolder("03. Entrega", projFolderId);
-                    await createDriveFolder("00. Recursos", projFolderId);
-                    showToast("Estructura de carpetas creada en Drive.");
-                } catch (error) {
-                    showToast("Fallo Drive. Solo se guardará registro DB.", true);
-                }
-            } else {
-                showToast("Guardando sin Drive (Modo Offline)");
-            }
-
-            submitBtn.innerHTML = originalHtml; submitBtn.disabled = false; lucide.createIcons();
-
-            saveToDb('projects', {
-                clientId: clientId,
-                code: projCode,
-                name: document.getElementById('p-name').value.trim().toUpperCase(),
-                status: document.getElementById('p-status').value,
-                sector: document.getElementById('p-sector').value,
-                driveId: projFolderId
-            }, 'modal-project');
-        });
-
-        document.getElementById('form-document').addEventListener('submit', async e => {
-            e.preventDefault();
-            const projId = DOM.selects.dProject.value;
-            if(!projId) return showToast("Selecciona el Proyecto Destino", true);
-
-            const prefix = document.getElementById('d-version-prefix').value;
-            const num = document.getElementById('d-version-num').value.padStart(2, '0');
-            const subfolderName = resolveSubfolderName();
-            const cat = DOM.selects.dCategory.value;
-            
-            if(driveAccessToken && cat === '03. Entrega' && subfolderName) {
-                const projObj = state.projects.find(p => p.id === projId);
-                if(projObj && projObj.driveId) {
-                    try {
-                        // Demo simplificado: Crea la subcarpeta en la raiz del proyecto en drive
-                        await createDriveFolder(subfolderName, projObj.driveId);
-                        showToast(`Carpeta de entrega ${subfolderName} creada en Drive`);
-                    } catch(err) { console.error(err); }
-                }
-            }
-
-            saveToDb('documents', {
-                projectId: projId,
-                code: updateDocCode(),
-                category: cat,
-                subfolder: subfolderName,
-                discipline: document.getElementById('d-discipline').value,
-                type: document.getElementById('d-type').value,
-                version: `${prefix}${num}`
-            }, 'modal-document', 'btn-text-doc');
-        });
-
-        // ================= EXPLORADOR VIRTUAL (TREE) =================
-        window.renderTree = () => {
-            const container = document.getElementById('tree-container');
-            if (state.projects.length === 0 && state.clients.length === 0) {
-                container.innerHTML = '<div class="text-slate-400 p-8 text-center italic">El servidor está vacío. Registra un cliente o proyecto primero.</div>'; return;
-            }
-
-            const buildGroup = (title, statusFilter, iconColor) => {
-                const projs = state.projects.filter(p => p.status === statusFilter);
-                if(projs.length === 0) return '';
-                
-                let html = `
-                <details open class="mb-3">
-                    <summary class="flex items-center gap-2 py-2 text-slate-800 font-extrabold hover:bg-slate-100 rounded-lg px-2 transition-colors">
-                        <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400 transition-transform"></i>
-                        <i data-lucide="folder-kanban" class="w-5 h-5 ${iconColor}"></i> ${title}
-                    </summary>
-                    <div class="tree-line mt-1">`;
-                
-                const clientsInGroup = [...new Set(projs.map(p => p.clientId))];
-                clientsInGroup.forEach(cId => {
-                    const client = state.clients.find(c => c.id === cId) || {name: 'Desconocido'};
-                    const pForClient = projs.filter(p => p.clientId === cId);
-                    
-                    html += `
-                    <details open>
-                        <summary class="flex items-center gap-2 py-1.5 text-slate-700 hover:text-indigo-600 font-bold mt-1 rounded px-1 transition-colors">
-                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 transition-transform"></i>
-                            <i data-lucide="folder" class="w-4 h-4 text-indigo-400 fill-indigo-100"></i> ${client.name}
-                        </summary>
-                        <div class="tree-line space-y-1 mt-1">`;
-                    
-                    pForClient.forEach(proj => {
-                        html += `
-                        <details>
-                            <summary class="flex items-center gap-2 py-1 text-slate-600 hover:text-emerald-600 font-semibold rounded px-1 transition-colors">
-                                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 transition-transform"></i>
-                                <i data-lucide="folder-open" class="w-4 h-4 text-emerald-500 fill-emerald-50"></i> ${proj.code} <span class="text-[10px] text-slate-400 font-normal ml-2 hidden sm:inline">${proj.name}</span>
-                            </summary>
-                            <div class="tree-line py-1.5">`;
-                        
-                        const folders = ["01. Recibido", "02. Proceso", "03. Entrega", "00. Recursos"];
-                        const pDocs = state.documents.filter(d => d.projectId === proj.id);
-                        
-                        folders.forEach(fName => {
-                            const isDeliv = fName === '03. Entrega';
-                            const isVivo = fName === '02. Proceso';
-                            const docsInFolder = pDocs.filter(d => d.category === fName);
-                            const subfolders = [...new Set(docsInFolder.filter(d=>d.subfolder).map(d=>d.subfolder))];
-                            const rootDocs = docsInFolder.filter(d => !d.subfolder);
-
-                            let folderIcon = 'folder'; let folderColor = 'text-amber-500 fill-amber-50';
-                            if(isDeliv) { folderIcon = 'rocket'; folderColor = 'text-indigo-600 fill-indigo-50'; }
-                            if(isVivo) { folderIcon = 'monitor-play'; folderColor = 'text-blue-500 fill-blue-50'; }
-
-                            html += `
-                            <details ${docsInFolder.length>0?'open':''}>
-                                <summary class="flex items-center gap-2 py-1 ${isDeliv ? 'text-indigo-700 font-bold' : isVivo ? 'text-blue-700 font-bold' : 'text-slate-600 font-medium'} hover:bg-slate-50 rounded px-1 transition-colors">
-                                    <i data-lucide="chevron-right" class="w-3 h-3 text-slate-300 transition-transform"></i>
-                                    <i data-lucide="${folderIcon}" class="w-4 h-4 ${folderColor}"></i> ${fName}
-                                </summary>
-                                <div class="tree-line space-y-1 mt-1 mb-2">`;
-                            
-                            if(docsInFolder.length === 0) html += `<div class="text-xs text-slate-300 italic ml-5 py-0.5">Carpeta vacía</div>`;
-                            
-                            subfolders.sort().reverse().forEach(sub => {
-                                const subDocs = docsInFolder.filter(d => d.subfolder === sub);
-                                html += `
-                                <details open>
-                                    <summary class="flex items-center gap-2 py-1 text-slate-700 text-xs font-bold bg-white rounded-md px-2 mb-1 mt-1 border border-slate-200 shadow-sm transition-colors">
-                                        <i data-lucide="chevron-right" class="w-3 h-3 text-slate-400 transition-transform"></i>
-                                        <i data-lucide="${isDeliv ? 'folder-output' : 'folder'}" class="w-3.5 h-3.5 ${isDeliv ? 'text-indigo-500' : 'text-amber-500'}"></i> ${sub}
-                                    </summary>
-                                    <div class="tree-line mt-1">`;
-                                subDocs.forEach(d => html += renderFileRow(d, isDeliv));
-                                html += `</div></details>`;
-                            });
-
-                            rootDocs.forEach(d => html += renderFileRow(d, isDeliv));
-                            html += `</div></details>`;
-                        });
-                        html += `</div></details>`;
-                    });
-                    html += `</div></details>`;
-                });
-                html += `</div></details>`;
-                return html;
-            };
-
-            const renderFileRow = (d, isDeliv) => {
-                let icon = 'file'; let color = 'text-slate-400';
-                if(d.type === 'MOD') { icon = 'box'; color='text-blue-500'; }
-                if(d.type === 'PLA') { icon = 'map'; color='text-red-500'; } 
-                if(d.type === 'MEM' || d.type === 'REP') { icon = 'file-text'; color='text-emerald-500'; }
-                
-                return `
-                <div class="flex items-center justify-between py-1 text-slate-600 hover:bg-white hover:shadow-sm border border-transparent hover:border-slate-200 px-2 rounded-lg ml-1 group cursor-default transition-all">
-                    <div class="flex items-center gap-2.5">
-                        <i data-lucide="${icon}" class="w-4 h-4 ${color}"></i>
-                        <span class="text-slate-700 text-xs font-mono font-bold ${isDeliv ? 'text-indigo-800' : ''}">${d.code}</span>
-                    </div>
-                </div>`;
-            };
-
-            let fullHtml = buildGroup('Proyectos Activos', 'Activo', 'text-emerald-500');
-            fullHtml += buildGroup('Proyectos Archivados / Históricos', 'Archivado', 'text-slate-400');
-            fullHtml += buildGroup('Recursos y Librerías', 'Recurso', 'text-blue-500');
-
-            container.innerHTML = fullHtml || '<div class="text-slate-400 p-8 text-center italic">El servidor está vacío.</div>';
-            lucide.createIcons();
-        };
-
-        // ================= IA (GEMINI 2.5 FLASH) =================
-        const apiKey = ""; // Entorno inyecta auto
-        document.getElementById('form-ai').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const input = document.getElementById('ai-input');
-            const query = input.value.trim();
-            if (!query) return;
-
-            const chatBox = document.getElementById('ai-chat-box');
-            chatBox.innerHTML += `<div class="flex justify-end mb-4"><div class="bg-indigo-600 text-white px-4 py-2.5 rounded-2xl rounded-tr-sm text-sm shadow-md max-w-[85%] leading-relaxed">${query}</div></div>`;
-            input.value = '';
-            
-            const loadingId = 'loading-' + Date.now();
-            chatBox.innerHTML += `<div id="${loadingId}" class="flex items-start gap-3 mb-4"><div class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-slate-500 shrink-0"><i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i></div><div class="bg-white border border-slate-200 text-slate-500 px-4 py-3 rounded-2xl rounded-tl-sm text-sm shadow-sm">Consultando manual...</div></div>`;
-            lucide.createIcons();
-            chatBox.scrollTop = chatBox.scrollHeight;
-
-            try {
-                const systemPrompt = `Eres Nomenclator IA, arquitecto documental MEP. Forzarás las siguientes reglas corporativas sin excepción:
-                1. FORMATO: Todo en MAYÚSCULAS, usar guiones bajos _ para secciones. Sin acentos.
-                2. EL ARCHIVO VIVO: 02. Proceso es donde se trabaja y se edita. NUNCA se edita en 03. Entrega.
-                3. ENTREGAS: Las entregas son copias (fotografías) y van en 03. Entrega, DENTRO de una subcarpeta con formato AAMMDD_MOTIVO (ej. 260315_REV_50).
-                4. CÓDIGOS: ARQ (Arquitectura), EST (Estructura), ELE (Eléctrica), HID (Hidrosanitaria), HVA (HVAC), PCI (Contra Incendio), OTR (Otra - Obligatorio especificar).
-                5. CLIENTES: Si no hay cliente formal, usar "PROSPECTOS" (PRS) o "INTERNO" (INT).
-                Responde en español, sé sumamente profesional, claro y conciso (máximo 2 párrafos).`;
-                
-                const fetchWithRetry = async (url, options, retries = 3, delay = 1000) => {
-                    for (let i = 0; i < retries; i++) {
-                        try {
-                            const res = await fetch(url, options);
-                            if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-                            return await res.json();
-                        } catch (err) { if (i === retries - 1) throw err; await new Promise(r => setTimeout(r, delay)); delay *= 2; }
-                    }
-                };
-
-                const payload = { contents: [{ parts: [{ text: query }] }], systemInstruction: { parts: [{ text: systemPrompt }] } };
-                const result = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
-                });
-
-                const text = result.candidates?.[0]?.content?.parts?.[0]?.text || "No pude procesar la consulta.";
-                const formattedText = text.replace(/\*\*(.*?)\*\*/g, '<strong class="text-indigo-900 font-black">$1</strong>').replace(/\n/g, '<br>');
-                
-                document.getElementById(loadingId).remove();
-                chatBox.innerHTML += `<div class="flex items-start gap-3 mb-4"><div class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-indigo-500 flex items-center justify-center text-white shrink-0 shadow-sm"><i data-lucide="bot" class="w-4 h-4"></i></div><div class="bg-white border border-purple-100 text-slate-700 px-4 py-3 rounded-2xl rounded-tl-sm text-sm shadow-md shadow-purple-500/5 leading-relaxed">${formattedText}</div></div>`;
-                lucide.createIcons();
-            } catch (error) {
-                document.getElementById(loadingId).remove();
-                chatBox.innerHTML += `<div class="flex items-start gap-3 mb-4"><div class="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center text-white shrink-0"><i data-lucide="alert-triangle" class="w-4 h-4"></i></div><div class="bg-red-50 border border-red-100 text-red-700 px-4 py-3 rounded-2xl rounded-tl-sm text-sm shadow-sm">Error de red con la IA.</div></div>`;
-                lucide.createIcons();
-            }
-            chatBox.scrollTop = chatBox.scrollHeight;
-        });
-
+        // Inicializar
+        updateCode();
     </script>
 </body>
 </html>
